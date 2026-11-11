@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SextouIA.API.Auth;
 using SextouIA.Application.Categories;
 
 namespace SextouIA.API.Controllers;
@@ -7,12 +8,11 @@ namespace SextouIA.API.Controllers;
 [Route("api/categories")]
 public class CategoriesController(CategoryService categoryService) : ControllerBase
 {
-    /// <summary>Lista as categorias padrão do sistema (e, a partir da Sprint 2, as personalizadas do usuário).</summary>
+    /// <summary>Categorias padrão do sistema e as personalizadas do usuário logado.</summary>
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<CategoryDto>>> Get(CancellationToken cancellationToken)
     {
-        // Sprint 2: trocar null pelo id do usuário vindo do JWT.
-        var categories = await categoryService.ListAsync(userId: null, cancellationToken);
+        var categories = await categoryService.ListAsync(User.GetUserId(), cancellationToken);
         return Ok(categories);
     }
 }

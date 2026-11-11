@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SextouIA.Application.Auth;
 using SextouIA.Application.Categories;
+using SextouIA.Application.Users;
 using SextouIA.Domain.Enums;
+using SextouIA.Infrastructure.Auth;
 using SextouIA.Infrastructure.Persistence;
 using SextouIA.Infrastructure.Repositories;
 
@@ -9,7 +12,7 @@ namespace SextouIA.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, JwtOptions jwtOptions)
     {
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql =>
@@ -24,6 +27,11 @@ public static class DependencyInjection
             .UseSnakeCaseNamingConvention());
 
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+
+        services.AddSingleton(jwtOptions);
+        services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         return services;
     }
