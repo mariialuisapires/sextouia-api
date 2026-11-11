@@ -206,3 +206,46 @@ public class ProfileTests
         Assert.Equal("Academia", t.Category!.Name);
     }
 }
+
+public class UserServiceTests
+{
+    private readonly TestApp _app = new(new DateOnly(2026, 11, 11));
+
+    [Fact]
+    public async Task GetMe_DevolveOsDadosDoUsuario()
+    {
+        var me = await _app.UserService.GetMeAsync(_app.UserId);
+
+        Assert.Equal("Maria Pires", me.Name);
+        Assert.Equal(500m, me.WeeklyIncome);
+    }
+
+    [Fact]
+    public async Task GetMe_UsuarioInexistente_LancaNotFound()
+    {
+        await Assert.ThrowsAsync<NotFoundException>(() => _app.UserService.GetMeAsync(Guid.NewGuid()));
+    }
+}
+
+public class LLMServiceSemChaveTests
+{
+    // Modo em que o app roda enquanto a IA está desligada: sem AI:ApiKey, nada é enviado à Anthropic.
+    private readonly SextouIA.Infrastructure.AI.LLMService _llm = new(
+        new SextouIA.Infrastructure.AI.AIOptions { ApiKey = null },
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<SextouIA.Infrastructure.AI.LLMService>.Instance);
+
+    [Fact]
+    public void SemChave_NaoEstaConfigurado()
+    {
+        Assert.False(_llm.IsConfigured);
+    }
+
+    [Fact]
+    public async Task SemChave_ChamadasLancamAIUnavailable()
+    {
+        var item = new SextouIA.Application.Categorization.CategorizationItem(Guid.NewGuid(), "IFOOD", TransactionType.Expense);
+
+        await Assert.ThrowsAsync<SextouIA.Application.AI.AIUnavailableException>(() =>
+            _llm.CategorizeAsync([item], ["Alimentação"]));
+    }
+}

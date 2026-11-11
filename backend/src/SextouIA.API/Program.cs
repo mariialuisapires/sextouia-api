@@ -23,6 +23,12 @@ using SextouIA.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Render (e outros hosts de container) informam a porta na variável PORT.
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port)
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection não configurada.");
 
@@ -100,5 +106,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Saúde da API para o Render (e para o app "acordar" o servidor gratuito, que dorme sem uso).
+app.MapGet("/health", async (SextouIA.Infrastructure.Persistence.AppDbContext db, CancellationToken ct) =>
+        await db.Database.CanConnectAsync(ct)
+            ? Results.Ok(new { status = "ok" })
+            : Results.Json(new { status = "sem banco" }, statusCode: StatusCodes.Status503ServiceUnavailable))
+    .AllowAnonymous()
+    .ExcludeFromDescription();
 
 app.Run();

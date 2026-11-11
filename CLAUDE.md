@@ -138,4 +138,5 @@ Endpoints (todos exceto auth exigem JWT):
 7. **Conquistas:** regras de conquistas; telas Conquistas e Perfil; ajustes visuais.
 8. **Entrega:** testes xUnit (semana segunda–domingo, categorizador, conclusão de metas); deploy no Render + Neon; questionário de usabilidade.
 
-Deploy futuro: no Render, configurações viram variáveis com `__` (`ConnectionStrings__DefaultConnection`, `Jwt__Key`, `AI__ApiKey`); no Neon, roda-se o mesmo script SQL.
+Deploy: `render.yaml` (Blueprint) + `backend/Dockerfile` (instala `tzdata` para o fuso de Brasília). No Render, configurações viram variáveis com `__` (`ConnectionStrings__DefaultConnection` no formato Npgsql com `SSL Mode=Require`, `Jwt__Key` gerada pelo Render, `AI__ApiKey` só quando a IA for ligada); a API escuta a porta de `PORT` e expõe `/health`. No Neon, roda-se o mesmo script SQL (validado num banco vazio). Passo a passo no README.
+- IA: desligada por decisão da Maria até segunda ordem (sem `AI:ApiKey`); tudo funciona por regras.

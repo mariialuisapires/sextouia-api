@@ -1,0 +1,30 @@
+# Blueprint do Render: cria a API do SextouIA a partir do backend/Dockerfile.
+# No Render: New → Blueprint → escolher este repositório.
+# Segredos NÃO ficam aqui: a connection string do Neon é preenchida no painel (sync: false)
+# e a chave do JWT é gerada pelo próprio Render (generateValue).
+
+services:
+  - type: web
+    name: sextouia-api
+    runtime: docker
+    plan: free
+    # Virgínia (EUA): a região do Render mais próxima do Neon us-east-1, onde fica o banco.
+    region: virginia
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: App__TimeZone
+        value: America/Sao_Paulo
+      # Formato Npgsql (não a URL postgresql://), com SSL exigido pelo Neon:
+      # Host=ep-xxxx.us-east-1.aws.neon.tech;Database=neondb;Username=...;Password=...;SSL Mode=Require
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      # IA desligada por enquanto. Para ligar, adicione no painel do Render:
+      # AI__ApiKey = (chave pessoal da Anthropic)
