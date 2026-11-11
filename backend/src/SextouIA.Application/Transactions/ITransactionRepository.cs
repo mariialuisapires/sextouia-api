@@ -1,0 +1,21 @@
+using SextouIA.Domain.Entities;
+
+namespace SextouIA.Application.Transactions;
+
+public interface ITransactionRepository
+{
+    /// <summary>Leitura: transação do usuário com a categoria, lida direto do banco.</summary>
+    Task<Transaction?> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Para alterar ou apagar: transação do usuário sem a categoria carregada.</summary>
+    Task<Transaction?> GetForUpdateAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Transaction>> ListAsync(Guid userId, TransactionFilter filter, CancellationToken cancellationToken = default);
+
+    Task AddAsync(Transaction transaction, CancellationToken cancellationToken = default);
+
+    /// <summary>Salva as alterações feitas numa transação obtida por <see cref="GetForUpdateAsync"/>.</summary>
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    Task RemoveAsync(Transaction transaction, CancellationToken cancellationToken = default);
+}

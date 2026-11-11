@@ -361,24 +361,35 @@ CREATE TRIGGER trg_transactions_updated_at
 --  11. FUNÇÃO: Atualizar total_spent do orçamento semanal
 -- ============================================================
 
+-- INSERT soma a despesa; DELETE subtrai; UPDATE desfaz o valor antigo e aplica o novo
+-- (cobre edição de valor, troca de tipo despesa/receita e mudança de semana).
 CREATE OR REPLACE FUNCTION fn_update_budget_spent()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF TG_OP = 'INSERT' AND NEW.weekly_budget_id IS NOT NULL AND NEW.type = 'expense' THEN
-        UPDATE weekly_budgets
-        SET total_spent = total_spent + NEW.amount
-        WHERE id = NEW.weekly_budget_id;
-    ELSIF TG_OP = 'DELETE' AND OLD.weekly_budget_id IS NOT NULL AND OLD.type = 'expense' THEN
+    IF TG_OP = 'UPDATE'
+       AND (OLD.amount, OLD.type, OLD.weekly_budget_id)
+           IS NOT DISTINCT FROM (NEW.amount, NEW.type, NEW.weekly_budget_id) THEN
+        RETURN NEW; -- nada que afete o gasto mudou (ex.: só a categoria)
+    END IF;
+
+    IF TG_OP IN ('UPDATE', 'DELETE') AND OLD.weekly_budget_id IS NOT NULL AND OLD.type = 'expense' THEN
         UPDATE weekly_budgets
         SET total_spent = total_spent - OLD.amount
         WHERE id = OLD.weekly_budget_id;
     END IF;
+
+    IF TG_OP IN ('INSERT', 'UPDATE') AND NEW.weekly_budget_id IS NOT NULL AND NEW.type = 'expense' THEN
+        UPDATE weekly_budgets
+        SET total_spent = total_spent + NEW.amount
+        WHERE id = NEW.weekly_budget_id;
+    END IF;
+
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_transactions_budget_spent
-    AFTER INSERT OR DELETE ON transactions
+    AFTER INSERT OR UPDATE OR DELETE ON transactions
     FOR EACH ROW EXECUTE FUNCTION fn_update_budget_spent();
 
 

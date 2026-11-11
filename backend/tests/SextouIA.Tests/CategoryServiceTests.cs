@@ -9,6 +9,9 @@ public class CategoryServiceTests
     {
         public Task<IReadOnlyList<Category>> ListAvailableAsync(Guid? userId, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<Category>>(categories);
+
+        public Task<bool> IsAvailableAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default)
+            => Task.FromResult(categories.Any(c => c.Id == categoryId));
     }
 
     [Fact]

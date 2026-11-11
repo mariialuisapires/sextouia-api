@@ -9,4 +9,7 @@ public interface ICategoryRepository
     /// e, se <paramref name="userId"/> for informado, as personalizadas dele.
     /// </summary>
     Task<IReadOnlyList<Category>> ListAvailableAsync(Guid? userId, CancellationToken cancellationToken = default);
+
+    /// <summary>A categoria existe, está ativa e é padrão ou do próprio usuário?</summary>
+    Task<bool> IsAvailableAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default);
 }

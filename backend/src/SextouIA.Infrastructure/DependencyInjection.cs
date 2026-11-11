@@ -1,18 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SextouIA.Application.Auth;
+using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
+using SextouIA.Application.Common;
+using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Domain.Enums;
 using SextouIA.Infrastructure.Auth;
 using SextouIA.Infrastructure.Persistence;
 using SextouIA.Infrastructure.Repositories;
+using SextouIA.Infrastructure.Services;
 
 namespace SextouIA.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString, JwtOptions jwtOptions)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        string connectionString,
+        JwtOptions jwtOptions,
+        string timeZoneId)
     {
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql =>
@@ -28,6 +36,10 @@ public static class DependencyInjection
 
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IBudgetRepository, BudgetRepository>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
+
+        services.AddSingleton<IDateProvider>(new DateProvider(timeZoneId));
 
         services.AddSingleton(jwtOptions);
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();

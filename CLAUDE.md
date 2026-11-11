@@ -68,7 +68,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 Regras do banco que o código precisa respeitar:
 
-- `weekly_budgets.total_spent` é mantido pelo trigger `fn_update_budget_spent` em INSERT e DELETE de despesas. Não some no código; releia o orçamento depois de salvar. O trigger não trata UPDATE: ao editar valor, tipo ou semana de uma despesa, trate isso (por exemplo, ajustando o trigger no SQL).
+- `weekly_budgets.total_spent` é mantido pelo trigger `fn_update_budget_spent` em INSERT, UPDATE (valor, tipo ou semana) e DELETE de despesas. Não some no código; releia o orçamento depois de salvar.
+- "Hoje" e a semana atual usam o fuso `App:TimeZone` (`America/Sao_Paulo`), não o do servidor.
 - Semana = segunda a domingo (`week_end - week_start = 6`), uma por usuário (`UNIQUE (user_id, week_start)`).
 - `total_budget > 0`: exigir `weekly_income > 0` no cadastro.
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.

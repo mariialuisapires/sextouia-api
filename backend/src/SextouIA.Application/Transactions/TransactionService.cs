@@ -1,0 +1,106 @@
+using SextouIA.Application.Budgets;
+using SextouIA.Application.Categories;
+using SextouIA.Application.Common;
+using SextouIA.Domain.Entities;
+using SextouIA.Domain.Enums;
+
+namespace SextouIA.Application.Transactions;
+
+/// <summary>
+/// CRUD de transações. Cada transação é ligada ao orçamento da semana da sua data.
+/// O total_spent do orçamento é atualizado pelo trigger do banco (INSERT, UPDATE e DELETE),
+/// então aqui não se soma nada: o app relê o orçamento depois de salvar.
+/// </summary>
+public class TransactionService(
+    ITransactionRepository transactions,
+    ICategoryRepository categories,
+    BudgetService budgetService,
+    IDateProvider dates)
+{
+    public async Task<IReadOnlyList<TransactionDto>> ListAsync(Guid userId, TransactionFilter filter, CancellationToken cancellationToken = default)
+    {
+        var list = await transactions.ListAsync(userId, filter, cancellationToken);
+        return list.Select(TransactionDto.From).ToList();
+    }
+
+    public async Task<TransactionDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    {
+        var transaction = await transactions.GetAsync(userId, id, cancellationToken)
+            ?? throw new NotFoundException("Transação não encontrada.");
+        return TransactionDto.From(transaction);
+    }
+
+    public async Task<TransactionDto> CreateAsync(Guid userId, TransactionRequest request, CancellationToken cancellationToken = default)
+    {
+        var (date, type) = await ValidateAsync(userId, request, cancellationToken);
+        var budget = await budgetService.GetOrCreateForDateAsync(userId, date, cancellationToken);
+
+        var transaction = new Transaction
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Source = TransactionSource.Manual,
+        };
+        Apply(transaction, request, date, type, budget.Id);
+
+        await transactions.AddAsync(transaction, cancellationToken);
+        return await GetAsync(userId, transaction.Id, cancellationToken);
+    }
+
+    public async Task<TransactionDto> UpdateAsync(Guid userId, Guid id, TransactionRequest request, CancellationToken cancellationToken = default)
+    {
+        var transaction = await FindAsync(userId, id, cancellationToken);
+        var (date, type) = await ValidateAsync(userId, request, cancellationToken);
+
+        // Se a data mudou de semana, a transação passa para o orçamento da nova semana.
+        var budget = await budgetService.GetOrCreateForDateAsync(userId, date, cancellationToken);
+        Apply(transaction, request, date, type, budget.Id);
+
+        await transactions.SaveChangesAsync(cancellationToken);
+        return await GetAsync(userId, id, cancellationToken);
+    }
+
+    public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    {
+        var transaction = await FindAsync(userId, id, cancellationToken);
+        await transactions.RemoveAsync(transaction, cancellationToken);
+    }
+
+    private async Task<Transaction> FindAsync(Guid userId, Guid id, CancellationToken cancellationToken)
+    {
+        // Transação de outro usuário responde como inexistente.
+        return await transactions.GetForUpdateAsync(userId, id, cancellationToken)
+            ?? throw new NotFoundException("Transação não encontrada.");
+    }
+
+    private async Task<(DateOnly Date, TransactionType Type)> ValidateAsync(Guid userId, TransactionRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Amount <= 0)
+            throw new BusinessRuleException("O valor deve ser maior que zero.");
+        if (string.IsNullOrWhiteSpace(request.Description))
+            throw new BusinessRuleException("Informe uma descrição.");
+        if (request.Date is not { } date)
+            throw new BusinessRuleException("Informe a data.");
+        if (request.Type is not { } type)
+            throw new BusinessRuleException("Informe se é despesa ou receita.");
+        if (date > dates.Today)
+            throw new BusinessRuleException("A data não pode estar no futuro.");
+
+        if (request.CategoryId is { } categoryId && !await categories.IsAvailableAsync(userId, categoryId, cancellationToken))
+            throw new BusinessRuleException("Categoria inválida.");
+
+        return (date, type);
+    }
+
+    private static void Apply(Transaction transaction, TransactionRequest request, DateOnly date, TransactionType type, Guid budgetId)
+    {
+        transaction.Description = request.Description.Trim();
+        transaction.Amount = request.Amount;
+        transaction.Date = date;
+        transaction.Type = type;
+        transaction.CategoryId = request.CategoryId;
+        transaction.IsCategorized = request.CategoryId is not null;
+        transaction.Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();
+        transaction.WeeklyBudgetId = budgetId;
+    }
+}

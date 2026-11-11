@@ -16,4 +16,9 @@ public class CategoryRepository(AppDbContext db) : ICategoryRepository
             .ThenBy(c => c.Name)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<bool> IsAvailableAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default) =>
+        db.Categories.AnyAsync(
+            c => c.Id == categoryId && c.IsActive && (c.UserId == null || c.UserId == userId),
+            cancellationToken);
 }

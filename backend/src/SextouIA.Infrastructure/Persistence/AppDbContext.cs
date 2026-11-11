@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using SextouIA.Domain.Entities;
 
 namespace SextouIA.Infrastructure.Persistence;
@@ -12,6 +13,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<WeeklyBudget> WeeklyBudgets => Set<WeeklyBudget>();
+    public DbSet<Transaction> Transactions => Set<Transaction>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -21,16 +24,36 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Colunas com DEFAULT no banco: o EF não as envia no INSERT e lê o valor gerado de volta.
+        // created_at: DEFAULT no banco; o EF não envia no INSERT e lê o valor gerado.
+        // updated_at: DEFAULT no INSERT e trigger no UPDATE; o EF nunca envia e sempre relê.
         modelBuilder.Entity<User>(user =>
         {
             user.Property(u => u.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
-            user.Property(u => u.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            user.Property(u => u.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP").ValueGeneratedOnAddOrUpdate();
         });
 
         modelBuilder.Entity<Category>(category =>
         {
             category.Property(c => c.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+
+        modelBuilder.Entity<WeeklyBudget>(budget =>
+        {
+            budget.Property(b => b.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            // total_spent é do trigger fn_update_budget_spent: o EF nunca deve sobrescrever num UPDATE.
+            budget.Property(b => b.TotalSpent).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
+        });
+
+        modelBuilder.Entity<Transaction>(transaction =>
+        {
+            transaction.Property(t => t.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            transaction.Property(t => t.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP").ValueGeneratedOnAddOrUpdate();
+
+            transaction.HasOne(t => t.Category)
+                .WithMany()
+                .HasForeignKey(t => t.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

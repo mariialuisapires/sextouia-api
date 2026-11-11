@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
@@ -6,7 +8,9 @@ using Scalar.AspNetCore;
 using SextouIA.API.Auth;
 using SextouIA.API.Errors;
 using SextouIA.Application.Auth;
+using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
+using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Infrastructure;
 using SextouIA.Infrastructure.Auth;
@@ -24,10 +28,14 @@ if (Encoding.UTF8.GetByteCount(jwtOptions.Key) < 32)
         "dotnet user-secrets set \"Jwt:Key\" \"$(openssl rand -base64 48)\" --project backend/src/SextouIA.API");
 }
 
-builder.Services.AddInfrastructure(connectionString, jwtOptions);
+var timeZoneId = builder.Configuration["App:TimeZone"] ?? "America/Sao_Paulo";
+
+builder.Services.AddInfrastructure(connectionString, jwtOptions, timeZoneId);
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<BudgetService>();
+builder.Services.AddScoped<TransactionService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -54,7 +62,9 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
-builder.Services.AddControllers();
+// Enums no JSON como texto em camelCase: "expense", "income", "active", "weeklySummary"...
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
