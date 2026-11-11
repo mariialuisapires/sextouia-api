@@ -1,9 +1,11 @@
+using SextouIA.Application.AI;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
 using SextouIA.Application.Common;
 using SextouIA.Application.Categorization;
 using SextouIA.Application.Goals;
 using SextouIA.Application.Imports;
+using SextouIA.Application.Suggestions;
 using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Domain.Entities;
@@ -47,8 +49,20 @@ internal sealed class FakeBudgets : IBudgetRepository
 {
     public List<WeeklyBudget> Items { get; } = [];
 
-    public Task<WeeklyBudget?> GetByWeekAsync(Guid userId, DateOnly weekStart, CancellationToken ct = default) =>
-        Task.FromResult(Items.FirstOrDefault(b => b.UserId == userId && b.WeekStart == weekStart));
+    /// <summary>Faz o papel do trigger fn_update_budget_spent: total_spent = soma das despesas da semana.</summary>
+    public Func<IEnumerable<Transaction>>? Transactions { get; set; }
+
+    public Task<WeeklyBudget?> GetByWeekAsync(Guid userId, DateOnly weekStart, CancellationToken ct = default)
+    {
+        var budget = Items.FirstOrDefault(b => b.UserId == userId && b.WeekStart == weekStart);
+        if (budget is not null && Transactions is not null)
+        {
+            budget.TotalSpent = Transactions()
+                .Where(t => t.WeeklyBudgetId == budget.Id && t.Type == TransactionType.Expense)
+                .Sum(t => t.Amount);
+        }
+        return Task.FromResult(budget);
+    }
 
     public Task<WeeklyBudget> AddOrGetExistingAsync(WeeklyBudget budget, CancellationToken ct = default)
     {
@@ -134,6 +148,63 @@ internal sealed class FakeGoals(FakeTransactions transactions) : IGoalRepository
     }
 }
 
+internal sealed class FakeSuggestions : ISuggestionRepository
+{
+    public List<AiSuggestion> Items { get; } = [];
+    private int _batch;
+
+    public Task<IReadOnlyList<AiSuggestion>> GetLatestBatchAsync(Guid userId, Guid weeklyBudgetId, CancellationToken ct = default)
+    {
+        var mine = Items.Where(s => s.UserId == userId && s.WeeklyBudgetId == weeklyBudgetId).ToList();
+        if (mine.Count == 0) return Task.FromResult<IReadOnlyList<AiSuggestion>>([]);
+        var latest = mine.Max(s => s.CreatedAt);
+        return Task.FromResult<IReadOnlyList<AiSuggestion>>(mine.Where(s => s.CreatedAt == latest).ToList());
+    }
+
+    public Task<IReadOnlyList<AiSuggestion>> GetBatchOfForUpdateAsync(Guid userId, Guid suggestionId, CancellationToken ct = default)
+    {
+        var one = Items.FirstOrDefault(s => s.Id == suggestionId && s.UserId == userId);
+        return Task.FromResult<IReadOnlyList<AiSuggestion>>(one is null ? [] :
+            Items.Where(s => s.UserId == userId && s.WeeklyBudgetId == one.WeeklyBudgetId && s.CreatedAt == one.CreatedAt).ToList());
+    }
+
+    public Task AddBatchAsync(IReadOnlyList<AiSuggestion> batch, CancellationToken ct = default)
+    {
+        // Como o DEFAULT CURRENT_TIMESTAMP do banco: o mesmo horário para o lote inteiro.
+        var createdAt = new DateTime(2026, 11, 11, 12, 0, 0).AddMinutes(++_batch);
+        foreach (var s in batch) s.CreatedAt = createdAt;
+        Items.AddRange(batch);
+        return Task.CompletedTask;
+    }
+
+    public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
+}
+
+/// <summary>IA falsa: responde o que o teste mandar, ou falha, sem chamar o Claude.</summary>
+internal sealed class FakeAi : IAIService
+{
+    public bool IsConfigured { get; set; } = true;
+    public Func<IReadOnlyList<CategorizationItem>, IReadOnlyList<AiCategorization>>? OnCategorize { get; set; }
+    public Func<WeeklySnapshot, WeeklyAdvice>? OnAdvice { get; set; }
+    public WeeklySnapshot? LastSnapshot { get; private set; }
+    public int Calls { get; private set; }
+
+    public Task<IReadOnlyList<AiCategorization>> CategorizeAsync(IReadOnlyList<CategorizationItem> items, IReadOnlyList<string> categoryNames, CancellationToken ct = default)
+    {
+        Calls++;
+        if (OnCategorize is null) throw new AIUnavailableException("falha simulada");
+        return Task.FromResult(OnCategorize(items));
+    }
+
+    public Task<WeeklyAdvice> GenerateWeeklyAdviceAsync(WeeklySnapshot snapshot, CancellationToken ct = default)
+    {
+        Calls++;
+        LastSnapshot = snapshot;
+        if (OnAdvice is null) throw new AIUnavailableException("falha simulada");
+        return Task.FromResult(OnAdvice(snapshot));
+    }
+}
+
 /// <summary>Monta os casos de uso com os fakes ligados entre si, como no app.</summary>
 internal sealed class TestApp
 {
@@ -151,6 +222,9 @@ internal sealed class TestApp
     public GoalService GoalService { get; }
     public ImportService ImportService { get; }
     public CategorizationService CategorizationService { get; }
+    public FakeAi Ai { get; } = new();
+    public FakeSuggestions Suggestions { get; } = new();
+    public SuggestionService SuggestionService { get; }
 
     public TestApp(DateOnly today, params Category[] extraCategories)
     {
@@ -158,13 +232,15 @@ internal sealed class TestApp
         var dates = new FixedDate(today);
         Categories = new FakeCategories([Alimentacao, Investimentos, .. extraCategories]);
         Transactions = new FakeTransactions(Categories);
+        Budgets.Transactions = () => Transactions.Items;
         Goals = new FakeGoals(Transactions);
-        var users = new FakeUsers(new User { Id = UserId, WeeklyIncome = 500m, IsActive = true });
+        var users = new FakeUsers(new User { Id = UserId, Name = "Maria Pires", WeeklyIncome = 500m, IsActive = true });
 
         BudgetService = new BudgetService(Budgets, users, dates);
         TransactionService = new TransactionService(Transactions, Categories, Goals, BudgetService, dates);
         GoalService = new GoalService(Goals, Transactions, Categories, BudgetService, dates);
         ImportService = new ImportService(Transactions, BudgetService, dates, [new OfxParser(), new CsvStatementParser()]);
         CategorizationService = new CategorizationService(Transactions, Categories, new RuleBasedCategorizer());
+        SuggestionService = new SuggestionService(Suggestions, BudgetService, Transactions, Goals, users, Ai, dates);
     }
 }

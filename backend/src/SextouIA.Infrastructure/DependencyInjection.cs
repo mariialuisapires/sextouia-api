@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SextouIA.Application.AI;
 using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categorization;
@@ -7,9 +8,11 @@ using SextouIA.Application.Categories;
 using SextouIA.Application.Common;
 using SextouIA.Application.Goals;
 using SextouIA.Application.Imports;
+using SextouIA.Application.Suggestions;
 using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Domain.Enums;
+using SextouIA.Infrastructure.AI;
 using SextouIA.Infrastructure.Auth;
 using SextouIA.Infrastructure.Categorization;
 using SextouIA.Infrastructure.Imports;
@@ -25,7 +28,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         string connectionString,
         JwtOptions jwtOptions,
-        string timeZoneId)
+        string timeZoneId,
+        AIOptions aiOptions)
     {
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql =>
@@ -44,13 +48,19 @@ public static class DependencyInjection
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IGoalRepository, GoalRepository>();
+        services.AddScoped<ISuggestionRepository, SuggestionRepository>();
 
         services.AddSingleton<IDateProvider>(new DateProvider(timeZoneId));
 
-        // Importação de extratos e categorização (Sprint 6: o LLMService entra na frente das regras).
+        // Importação de extratos.
         services.AddSingleton<IStatementParser, OfxParser>();
         services.AddSingleton<IStatementParser, CsvStatementParser>();
-        services.AddSingleton<ICategorizer, RuleBasedCategorizer>();
+
+        // IA (Claude) com as regras de palavras-chave como reserva. Sem AI:ApiKey, só regras.
+        services.AddSingleton(aiOptions);
+        services.AddSingleton<IAIService, LLMService>();
+        services.AddSingleton<RuleBasedCategorizer>();
+        services.AddSingleton<ICategorizer, AiCategorizer>();
 
         services.AddSingleton(jwtOptions);
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();

@@ -359,9 +359,9 @@ public class CategorizationServiceTests
 
         Assert.Equal(3, result.Categorized);
         Assert.Equal(1, result.Remaining);
-        Assert.Equal("Alimentação", result.Transactions.Single(t => t.Description == "IFOOD *BK").Category!.Name);
-        Assert.Equal("Transporte", result.Transactions.Single(t => t.Description == "UBER *TRIP").Category!.Name);
-        Assert.Equal("Salário", result.Transactions.Single(t => t.Description == "SALARIO EMPRESA X").Category!.Name);
+        Assert.Equal("Alimentação", result.Transactions.Single(c => c.Transaction.Description == "IFOOD *BK").Transaction.Category!.Name);
+        Assert.Equal("Transporte", result.Transactions.Single(c => c.Transaction.Description == "UBER *TRIP").Transaction.Category!.Name);
+        Assert.Equal("Salário", result.Transactions.Single(c => c.Transaction.Description == "SALARIO EMPRESA X").Transaction.Category!.Name);
 
         var pix = _app.Transactions.Items.Single(t => t.Description == "PIX ENVIADO JOAO");
         Assert.False(pix.IsCategorized);

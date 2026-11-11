@@ -15,7 +15,7 @@ App mobile de planejamento financeiro com ciclo semanal e IA. É o TCC de Análi
 - Backend: C# / ASP.NET Core (.NET 10), Clean Architecture, EF Core com Npgsql, JWT, BCrypt.
 - Banco: PostgreSQL 16 via Docker Compose.
 - Mobile: React Native + Expo (TypeScript, Expo Router).
-- IA: API de LLM (OpenAI ou Anthropic) atrás da interface `IAIService`, com fallback por regras de palavras-chave.
+- IA: Claude (SDK oficial `Anthropic` para C#, modelo `claude-haiku-5-5`, configurável em `AI:Model`) atrás da interface `IAIService` (`LLMService`), com fallback por regras de palavras-chave.
 
 ## Estrutura
 
@@ -71,7 +71,9 @@ Regras do banco que o código precisa respeitar:
 - `weekly_budgets.total_spent` é mantido pelo trigger `fn_update_budget_spent` em INSERT, UPDATE (valor, tipo ou semana) e DELETE de despesas. Não some no código; releia o orçamento depois de salvar.
 - "Hoje" e a semana atual usam o fuso `App:TimeZone` (`America/Sao_Paulo`), não o do servidor.
 - Importação (`ImportService`): OFX 1.x/2.x e CSV com colunas reconhecidas pelo nome (Nubank, Inter, débito/crédito); texto em UTF-8 ou Windows-1252. Datas futuras são ignoradas e reimportar o mesmo arquivo não duplica (compara data, valor, tipo e descrição). `creditCard=true` inverte os sinais de CSV de fatura de cartão. Cada transação vai para o orçamento da semana da sua data.
-- Categorização: `ICategorizer`; hoje `RuleBasedCategorizer` (palavras-chave, ordem importa: "uber eats" antes de "uber"). Receitas só usam as regras de receita.
+- Categorização: `ICategorizer` = `AiCategorizer` (Claude com saída estruturada; aceita confiança ≥ 0,6 e só categorias da lista) e, para o resto ou se a IA falhar, `RuleBasedCategorizer` (palavras-chave, ordem importa: "uber eats" antes de "uber"; receitas só usam as regras de receita).
+- Sugestões: `SuggestionService` monta o `WeeklySnapshot` (aportes em metas ficam fora do gasto por categoria) e grava um lote em `ai_suggestions` (1 destaque `weekly_summary`/`alert`, 1 `insight`, 3 `tip`, mesmo `created_at`). Sem IA, `RuleBasedAdvice`. O feedback vale para o lote.
+- Toda falha da IA vira `AIUnavailableException` e cai nas regras; o app nunca quebra por causa da IA.
 - Semana = segunda a domingo (`week_end - week_start = 6`), uma por usuário (`UNIQUE (user_id, week_start)`).
 - `total_budget > 0`: exigir `weekly_income > 0` no cadastro.
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.
@@ -87,7 +89,7 @@ Pacotes:
 - Infrastructure: `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `BCrypt.Net-Next`, `System.IdentityModel.Tokens.Jwt`, `CsvHelper`
 - API: `Microsoft.AspNetCore.Authentication.JwtBearer`, `Scalar.AspNetCore`
 
-Segredos via user-secrets no projeto da API: `Jwt:Key` e `AI:ApiKey`. Sem `AI:ApiKey`, a categorização usa só as regras.
+Segredos via user-secrets no projeto da API: `Jwt:Key` e `AI:ApiKey` (chave pessoal da Anthropic, nunca a da empresa). Sem `AI:ApiKey`, categorização e sugestões usam só as regras. As descrições das transações (que podem ter nomes de pessoas, em PIX) são enviadas à Anthropic: mencionar no TCC (LGPD).
 
 Rodar (aceitando conexões do celular na rede): `dotnet watch --project backend/src/SextouIA.API --urls http://0.0.0.0:5080`. Documentação interativa em `http://localhost:5080/scalar` (`app.MapOpenApi()` + `app.MapScalarApiReference()`).
 

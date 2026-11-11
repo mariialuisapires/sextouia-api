@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WeeklyBudget> WeeklyBudgets => Set<WeeklyBudget>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Goal> Goals => Set<Goal>();
+    public DbSet<AiSuggestion> AiSuggestions => Set<AiSuggestion>(); // "Ai" para gerar ai_suggestions
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -66,6 +67,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             goal.Property(g => g.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             goal.Ignore(g => g.Remaining); // calculado, não é coluna
+        });
+
+        modelBuilder.Entity<AiSuggestion>(suggestion =>
+        {
+            // DEFAULT CURRENT_TIMESTAMP = início da transação: as linhas de um lote saem com o mesmo valor.
+            suggestion.Property(s => s.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            suggestion.Property(s => s.Confidence).HasPrecision(3, 2);
         });
     }
 }

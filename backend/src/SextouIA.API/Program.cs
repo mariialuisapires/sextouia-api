@@ -13,9 +13,11 @@ using SextouIA.Application.Categorization;
 using SextouIA.Application.Categories;
 using SextouIA.Application.Goals;
 using SextouIA.Application.Imports;
+using SextouIA.Application.Suggestions;
 using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Infrastructure;
+using SextouIA.Infrastructure.AI;
 using SextouIA.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,7 +35,10 @@ if (Encoding.UTF8.GetByteCount(jwtOptions.Key) < 32)
 
 var timeZoneId = builder.Configuration["App:TimeZone"] ?? "America/Sao_Paulo";
 
-builder.Services.AddInfrastructure(connectionString, jwtOptions, timeZoneId);
+// Seção "AI": Model e TimeoutSeconds no appsettings; ApiKey só em user-secrets (dev) ou AI__ApiKey (Render).
+var aiOptions = builder.Configuration.GetSection(AIOptions.SectionName).Get<AIOptions>() ?? new AIOptions();
+
+builder.Services.AddInfrastructure(connectionString, jwtOptions, timeZoneId, aiOptions);
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<CategoryService>();
@@ -42,6 +47,7 @@ builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<GoalService>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<CategorizationService>();
+builder.Services.AddScoped<SuggestionService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -74,6 +80,10 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
+
+app.Logger.LogInformation(string.IsNullOrWhiteSpace(aiOptions.ApiKey)
+    ? "IA desligada (sem AI:ApiKey): categorização e sugestões usam só as regras."
+    : "IA ligada: {Model}.", aiOptions.Model);
 
 app.UseExceptionHandler();
 

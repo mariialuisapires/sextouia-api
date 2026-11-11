@@ -3,7 +3,10 @@ using SextouIA.Application.Transactions;
 
 namespace SextouIA.Application.Categorization;
 
-public record CategorizeResult(int Categorized, int Remaining, IReadOnlyList<TransactionDto> Transactions);
+/// <param name="Source">"ai" ou "rules": quem escolheu a categoria.</param>
+public record CategorizedTransaction(TransactionDto Transaction, string Source);
+
+public record CategorizeResult(int Categorized, int Remaining, IReadOnlyList<CategorizedTransaction> Transactions);
 
 public class CategorizationService(
     ITransactionRepository transactions,
@@ -22,7 +25,7 @@ public class CategorizationService(
 
         var byId = pending.ToDictionary(t => t.Id);
         var categoryById = available.ToDictionary(c => c.Id);
-        var changed = new List<TransactionDto>();
+        var changed = new List<CategorizedTransaction>();
 
         foreach (var s in suggestions)
         {
@@ -33,7 +36,7 @@ public class CategorizationService(
             t.CategoryId = category.Id;
             t.IsCategorized = true;
             // Não liga t.Category à categoria (ela veio sem rastreamento do EF); o DTO recebe a categoria direto.
-            changed.Add(TransactionDto.From(t) with { Category = CategoryDto.From(category) });
+            changed.Add(new CategorizedTransaction(TransactionDto.From(t) with { Category = CategoryDto.From(category) }, s.Source));
         }
 
         // Só a categoria muda: o trigger de total_spent ignora esse UPDATE.
