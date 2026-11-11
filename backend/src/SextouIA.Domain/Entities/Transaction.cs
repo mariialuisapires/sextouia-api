@@ -9,6 +9,9 @@ public class Transaction
     public Guid? CategoryId { get; set; }
     public Category? Category { get; set; }
     public Guid? WeeklyBudgetId { get; set; }
+
+    /// <summary>Preenchido quando a despesa é um aporte em meta. Excluir a despesa desfaz o aporte.</summary>
+    public Guid? GoalId { get; set; }
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
     public DateOnly Date { get; set; }

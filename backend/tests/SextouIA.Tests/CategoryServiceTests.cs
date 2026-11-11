@@ -5,15 +5,6 @@ namespace SextouIA.Tests;
 
 public class CategoryServiceTests
 {
-    private sealed class FakeCategoryRepository(params Category[] categories) : ICategoryRepository
-    {
-        public Task<IReadOnlyList<Category>> ListAvailableAsync(Guid? userId, CancellationToken cancellationToken = default)
-            => Task.FromResult<IReadOnlyList<Category>>(categories);
-
-        public Task<bool> IsAvailableAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default)
-            => Task.FromResult(categories.Any(c => c.Id == categoryId));
-    }
-
     [Fact]
     public async Task ListAsync_MapeiaCategoriasParaDto()
     {
@@ -24,8 +15,9 @@ public class CategoryServiceTests
             Icon = "utensils",
             Color = "#EF4444",
             IsDefault = true,
+            IsActive = true,
         };
-        var service = new CategoryService(new FakeCategoryRepository(alimentacao));
+        var service = new CategoryService(new FakeCategories(alimentacao));
 
         var result = await service.ListAsync(userId: null);
 

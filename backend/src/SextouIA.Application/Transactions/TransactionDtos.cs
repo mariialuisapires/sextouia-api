@@ -53,7 +53,8 @@ public record TransactionDto(
     bool IsCategorized,
     string? Notes,
     CategoryDto? Category,
-    Guid? WeeklyBudgetId)
+    Guid? WeeklyBudgetId,
+    Guid? GoalId)
 {
     public static TransactionDto From(Transaction t) => new(
         t.Id,
@@ -65,5 +66,6 @@ public record TransactionDto(
         t.IsCategorized,
         t.Notes,
         t.Category is null ? null : CategoryDto.From(t.Category),
-        t.WeeklyBudgetId);
+        t.WeeklyBudgetId,
+        t.GoalId);
 }

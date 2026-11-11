@@ -55,6 +55,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany()
                 .HasForeignKey(t => t.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            transaction.HasOne<Goal>()
+                .WithMany()
+                .HasForeignKey(t => t.GoalId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Goal>(goal =>

@@ -57,6 +57,20 @@ public class Goal
     }
 
     /// <summary>
+    /// Desfaz um aporte (quando a despesa do aporte é excluída). Se a meta estava concluída
+    /// e ficou abaixo do alvo, volta a ficar ativa.
+    /// </summary>
+    public void RevertDeposit(decimal amount)
+    {
+        CurrentAmount = Math.Max(0, CurrentAmount - amount);
+        if (Status == GoalStatus.Completed && CurrentAmount < TargetAmount)
+        {
+            Status = GoalStatus.Active;
+            CompletedAt = null;
+        }
+    }
+
+    /// <summary>
     /// Muda o valor alvo. Não pode ficar abaixo do que já foi guardado. Se igualar, a meta é concluída;
     /// se uma meta concluída ganhar um alvo maior, ela volta a ficar ativa.
     /// </summary>

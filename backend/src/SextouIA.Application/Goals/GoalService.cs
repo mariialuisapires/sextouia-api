@@ -1,13 +1,24 @@
 using System.Globalization;
+using SextouIA.Application.Budgets;
+using SextouIA.Application.Categories;
 using SextouIA.Application.Common;
+using SextouIA.Application.Transactions;
 using SextouIA.Domain.Entities;
 using SextouIA.Domain.Enums;
 
 namespace SextouIA.Application.Goals;
 
-public class GoalService(IGoalRepository goals, IDateProvider dates)
+public class GoalService(
+    IGoalRepository goals,
+    ITransactionRepository transactions,
+    ICategoryRepository categories,
+    BudgetService budgetService,
+    IDateProvider dates)
 {
     private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+
+    /// <summary>Categoria padrão usada na despesa gerada por um aporte.</summary>
+    public const string DepositCategoryName = "Investimentos";
 
     public async Task<IReadOnlyList<GoalDto>> ListAsync(Guid userId, GoalStatus? status, CancellationToken cancellationToken = default)
     {
@@ -76,8 +87,29 @@ public class GoalService(IGoalRepository goals, IDateProvider dates)
             throw new BusinessRuleException(
                 $"Faltam só {Money(goal.Remaining)} para concluir a meta. Informe um aporte de até esse valor.");
 
+        // 1) Orçamento da semana atual. Pode criar (e salvar) o orçamento, por isso vem antes de mexer na meta.
+        var budget = await budgetService.GetOrCreateForDateAsync(userId, dates.Today, cancellationToken);
+        var category = await categories.GetDefaultByNameAsync(DepositCategoryName, cancellationToken);
+
+        // 2) O aporte sai do dinheiro da semana: vira uma despesa ligada à meta (o trigger desconta do saldo).
+        //    Meta e despesa usam o mesmo DbContext, então o SaveChanges do AddAsync grava as duas juntas
+        //    numa única transação do banco: ou salva tudo, ou nada.
         goal.Deposit(request.Amount, dates.UtcNow);
-        await goals.SaveChangesAsync(cancellationToken);
+        await transactions.AddAsync(new Transaction
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            GoalId = goal.Id,
+            WeeklyBudgetId = budget.Id,
+            CategoryId = category?.Id,
+            IsCategorized = category is not null,
+            Description = $"Aporte na meta: {goal.Title}",
+            Amount = request.Amount,
+            Date = dates.Today,
+            Type = TransactionType.Expense,
+            Source = TransactionSource.Manual,
+        }, cancellationToken);
+
         return GoalDto.From(goal, dates.Today);
     }
 

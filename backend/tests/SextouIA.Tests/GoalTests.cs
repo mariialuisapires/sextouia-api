@@ -1,5 +1,6 @@
 using SextouIA.Application.Common;
 using SextouIA.Application.Goals;
+using SextouIA.Application.Transactions;
 using SextouIA.Domain.Entities;
 using SextouIA.Domain.Enums;
 
@@ -156,14 +157,11 @@ public class GoalTests
 
 public class GoalServiceTests
 {
-    private static readonly Guid Maria = Guid.NewGuid();
-    private readonly FakeGoals _goals = new();
-    private readonly GoalService _service;
+    private static readonly DateOnly Hoje = new(2026, 11, 11); // quarta (semana de 09/11 a 15/11)
 
-    public GoalServiceTests()
-    {
-        _service = new GoalService(_goals, new FixedDate(new DateOnly(2026, 11, 11)));
-    }
+    private readonly TestApp _app = new(Hoje);
+    private Guid Maria => _app.UserId;
+    private GoalService Service => _app.GoalService;
 
     private static GoalRequest Notebook(decimal alvo = 4000m, DateOnly? prazo = null, string? emoji = "💻") => new()
     {
@@ -173,10 +171,13 @@ public class GoalServiceTests
         Emoji = emoji,
     };
 
+    private Task<GoalDto> Aporte(Guid metaId, decimal valor) =>
+        Service.DepositAsync(Maria, metaId, new DepositRequest { Amount = valor });
+
     [Fact]
     public async Task Create_ComecaAtivaEZerada()
     {
-        var meta = await _service.CreateAsync(Maria, Notebook());
+        var meta = await Service.CreateAsync(Maria, Notebook());
 
         Assert.Equal("Notebook novo", meta.Title);
         Assert.Equal(0m, meta.CurrentAmount);
@@ -187,7 +188,7 @@ public class GoalServiceTests
     [Fact]
     public async Task Create_SemEmoji_UsaOPadrao()
     {
-        var meta = await _service.CreateAsync(Maria, Notebook(emoji: null));
+        var meta = await Service.CreateAsync(Maria, Notebook(emoji: null));
 
         Assert.Equal("🎯", meta.Emoji);
     }
@@ -196,72 +197,103 @@ public class GoalServiceTests
     public async Task Create_PrazoNoPassado_LancaBusinessRule()
     {
         await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            _service.CreateAsync(Maria, Notebook(prazo: new DateOnly(2026, 11, 10))));
+            Service.CreateAsync(Maria, Notebook(prazo: new DateOnly(2026, 11, 10))));
+    }
+
+    [Fact]
+    public async Task Deposit_CriaDespesaNaSemanaAtualLigadaAMeta()
+    {
+        var meta = await Service.CreateAsync(Maria, Notebook());
+
+        await Aporte(meta.Id, 50m);
+
+        var despesa = Assert.Single(_app.Transactions.Items);
+        Assert.Equal(TransactionType.Expense, despesa.Type);
+        Assert.Equal(50m, despesa.Amount);
+        Assert.Equal(Hoje, despesa.Date);
+        Assert.Equal(meta.Id, despesa.GoalId);
+        Assert.Equal(TestApp.Investimentos.Id, despesa.CategoryId);
+        Assert.True(despesa.IsCategorized);
+        Assert.Equal("Aporte na meta: Notebook novo", despesa.Description);
+
+        var semana = Assert.Single(_app.Budgets.Items);
+        Assert.Equal(new DateOnly(2026, 11, 9), semana.WeekStart);
+        Assert.Equal(semana.Id, despesa.WeeklyBudgetId); // o trigger desconta do saldo da semana
     }
 
     [Fact]
     public async Task Deposit_AteOAlvo_ConcluiEMostra100PorCento()
     {
-        var meta = await _service.CreateAsync(Maria, Notebook(alvo: 350m));
-        await _service.DepositAsync(Maria, meta.Id, new DepositRequest { Amount = 200m });
+        var meta = await Service.CreateAsync(Maria, Notebook(alvo: 350m));
+        await Aporte(meta.Id, 200m);
 
-        var concluida = await _service.DepositAsync(Maria, meta.Id, new DepositRequest { Amount = 150m });
+        var concluida = await Aporte(meta.Id, 150m);
 
         Assert.Equal(GoalStatus.Completed, concluida.Status);
         Assert.Equal(100m, concluida.Percent);
         Assert.NotNull(concluida.CompletedAt);
+        Assert.Equal(2, _app.Transactions.Items.Count);
     }
 
     [Fact]
-    public async Task Deposit_AcimaDoQueFalta_ExplicaQuantoFalta()
+    public async Task Deposit_AcimaDoQueFalta_ExplicaQuantoFaltaENaoCriaDespesa()
     {
-        var meta = await _service.CreateAsync(Maria, Notebook(alvo: 350m));
+        var meta = await Service.CreateAsync(Maria, Notebook(alvo: 350m));
 
-        var erro = await Assert.ThrowsAsync<BusinessRuleException>(() =>
-            _service.DepositAsync(Maria, meta.Id, new DepositRequest { Amount = 400m }));
+        var erro = await Assert.ThrowsAsync<BusinessRuleException>(() => Aporte(meta.Id, 400m));
+
         Assert.Contains("350,00", erro.Message);
+        Assert.Empty(_app.Transactions.Items);
     }
 
     [Fact]
     public async Task Deposit_MetaDeOutroUsuario_LancaNotFound()
     {
-        var meta = await _service.CreateAsync(Maria, Notebook());
+        var meta = await Service.CreateAsync(Maria, Notebook());
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            _service.DepositAsync(Guid.NewGuid(), meta.Id, new DepositRequest { Amount = 10m }));
+            Service.DepositAsync(Guid.NewGuid(), meta.Id, new DepositRequest { Amount = 10m }));
+    }
+
+    [Fact]
+    public async Task ExcluirDespesaDoAporte_DesfazOAporteEReabreAMeta()
+    {
+        var meta = await Service.CreateAsync(Maria, Notebook(alvo: 100m));
+        await Aporte(meta.Id, 40m);
+        await Aporte(meta.Id, 60m); // conclui
+        var ultimoAporte = _app.Transactions.Items.Last();
+
+        await _app.TransactionService.DeleteAsync(Maria, ultimoAporte.Id);
+
+        var reaberta = await Service.GetAsync(Maria, meta.Id);
+        Assert.Equal(40m, reaberta.CurrentAmount);
+        Assert.Equal(GoalStatus.Active, reaberta.Status);
+        Assert.Null(reaberta.CompletedAt);
+    }
+
+    [Fact]
+    public async Task EditarDespesaDoAporte_ERecusado()
+    {
+        var meta = await Service.CreateAsync(Maria, Notebook());
+        await Aporte(meta.Id, 50m);
+        var despesa = _app.Transactions.Items.Single();
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() => _app.TransactionService.UpdateAsync(Maria, despesa.Id, new TransactionRequest
+        {
+            Description = "Mudando o valor",
+            Amount = 10m,
+            Date = Hoje,
+            Type = TransactionType.Expense,
+        }));
+        Assert.Equal(50m, (await Service.GetAsync(Maria, meta.Id)).CurrentAmount);
     }
 
     [Fact]
     public async Task Update_AlvoAbaixoDoGuardado_LancaBusinessRule()
     {
-        var meta = await _service.CreateAsync(Maria, Notebook(alvo: 1000m));
-        await _service.DepositAsync(Maria, meta.Id, new DepositRequest { Amount = 800m });
+        var meta = await Service.CreateAsync(Maria, Notebook(alvo: 1000m));
+        await Aporte(meta.Id, 800m);
 
-        await Assert.ThrowsAsync<BusinessRuleException>(() => _service.UpdateAsync(Maria, meta.Id, Notebook(alvo: 500m)));
-    }
-
-    private sealed class FixedDate(DateOnly today) : IDateProvider
-    {
-        public DateOnly Today => today;
-        public DateTime UtcNow => new(2026, 11, 11, 15, 0, 0);
-    }
-
-    private sealed class FakeGoals : IGoalRepository
-    {
-        private readonly List<Goal> _items = [];
-
-        public Task<Goal?> GetAsync(Guid userId, Guid id, CancellationToken ct = default) =>
-            Task.FromResult(_items.FirstOrDefault(g => g.Id == id && g.UserId == userId));
-
-        public Task<IReadOnlyList<Goal>> ListAsync(Guid userId, GoalStatus? status, CancellationToken ct = default) =>
-            Task.FromResult<IReadOnlyList<Goal>>(_items.Where(g => g.UserId == userId && (status == null || g.Status == status)).ToList());
-
-        public Task AddAsync(Goal goal, CancellationToken ct = default)
-        {
-            _items.Add(goal);
-            return Task.CompletedTask;
-        }
-
-        public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
+        await Assert.ThrowsAsync<BusinessRuleException>(() => Service.UpdateAsync(Maria, meta.Id, Notebook(alvo: 500m)));
     }
 }

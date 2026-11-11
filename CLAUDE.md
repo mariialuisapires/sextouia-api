@@ -75,6 +75,7 @@ Regras do banco que o código precisa respeitar:
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.
 - `goals.current_amount <= target_amount`; ao atingir o alvo, `status = completed` e `completed_at` preenchido (regra em `Goal.Deposit`). Aporte maior do que o que falta é recusado.
 - `goals.emoji` (VARCHAR(16), padrão 🎯) guarda o emoji escolhido na tela Nova Meta.
+- Aporte em meta desconta da semana: `POST /api/goals/{id}/deposit` cria uma despesa (categoria Investimentos) com `transactions.goal_id` preenchido, no mesmo SaveChanges da meta. Essa despesa não pode ser editada; excluí-la desfaz o aporte (`Goal.RevertDeposit`).
 - `ai_suggestions.confidence` entre 0 e 1.
 
 ## Backend

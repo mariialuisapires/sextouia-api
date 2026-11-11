@@ -12,4 +12,7 @@ public interface ICategoryRepository
 
     /// <summary>A categoria existe, está ativa e é padrão ou do próprio usuário?</summary>
     Task<bool> IsAvailableAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default);
+
+    /// <summary>Categoria padrão do sistema pelo nome (ex.: "Investimentos"), ou null.</summary>
+    Task<Category?> GetDefaultByNameAsync(string name, CancellationToken cancellationToken = default);
 }

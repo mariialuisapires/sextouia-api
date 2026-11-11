@@ -1,6 +1,7 @@
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
 using SextouIA.Application.Common;
+using SextouIA.Application.Goals;
 using SextouIA.Domain.Entities;
 using SextouIA.Domain.Enums;
 
@@ -14,6 +15,7 @@ namespace SextouIA.Application.Transactions;
 public class TransactionService(
     ITransactionRepository transactions,
     ICategoryRepository categories,
+    IGoalRepository goals,
     BudgetService budgetService,
     IDateProvider dates)
 {
@@ -50,6 +52,13 @@ public class TransactionService(
     public async Task<TransactionDto> UpdateAsync(Guid userId, Guid id, TransactionRequest request, CancellationToken cancellationToken = default)
     {
         var transaction = await FindAsync(userId, id, cancellationToken);
+        if (transaction.GoalId is not null)
+        {
+            // Editar só a despesa deixaria o valor da meta diferente do que foi descontado da semana.
+            throw new BusinessRuleException(
+                "Este lançamento é um aporte em meta e não pode ser editado. Para desfazer o aporte, exclua o lançamento.");
+        }
+
         var (date, type) = await ValidateAsync(userId, request, cancellationToken);
 
         // Se a data mudou de semana, a transação passa para o orçamento da nova semana.
@@ -63,6 +72,14 @@ public class TransactionService(
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var transaction = await FindAsync(userId, id, cancellationToken);
+
+        // Excluir a despesa de um aporte desfaz o aporte na meta. O RemoveAsync salva meta e exclusão juntas.
+        if (transaction.GoalId is { } goalId)
+        {
+            var goal = await goals.GetAsync(userId, goalId, cancellationToken);
+            goal?.RevertDeposit(transaction.Amount);
+        }
+
         await transactions.RemoveAsync(transaction, cancellationToken);
     }
 

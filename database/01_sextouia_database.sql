@@ -245,6 +245,25 @@ CREATE INDEX idx_goals_active ON goals (user_id)
 
 
 -- ============================================================
+--  6.1 VÍNCULO: transactions.goal_id
+--  Um aporte em meta vira uma despesa na semana (desconta do saldo).
+--  A coluna fica aqui porque goals é criada depois de transactions.
+-- ============================================================
+
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS goal_id UUID NULL;
+
+ALTER TABLE transactions DROP CONSTRAINT IF EXISTS fk_transactions_goal;
+ALTER TABLE transactions ADD CONSTRAINT fk_transactions_goal
+    FOREIGN KEY (goal_id) REFERENCES goals(id)
+    ON DELETE SET NULL;
+
+COMMENT ON COLUMN transactions.goal_id IS 'Preenchido quando a despesa é um aporte em meta; excluir a despesa desfaz o aporte';
+
+CREATE INDEX IF NOT EXISTS idx_transactions_goal ON transactions (goal_id)
+    WHERE goal_id IS NOT NULL;
+
+
+-- ============================================================
 --  7. TABELA: achievements
 --  Conquistas de gamificação desbloqueadas pelo usuário
 -- ============================================================
