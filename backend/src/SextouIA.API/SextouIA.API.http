@@ -1,0 +1,6 @@
+@SextouIA.API_HostAddress = http://localhost:5080
+
+GET {{SextouIA.API_HostAddress}}/api/categories/
+Accept: application/json
+
+###

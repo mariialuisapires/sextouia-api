@@ -1,0 +1,19 @@
+using Microsoft.EntityFrameworkCore;
+using SextouIA.Application.Categories;
+using SextouIA.Domain.Entities;
+using SextouIA.Infrastructure.Persistence;
+
+namespace SextouIA.Infrastructure.Repositories;
+
+public class CategoryRepository(AppDbContext db) : ICategoryRepository
+{
+    public async Task<IReadOnlyList<Category>> ListAvailableAsync(Guid? userId, CancellationToken cancellationToken = default)
+    {
+        return await db.Categories
+            .AsNoTracking()
+            .Where(c => c.IsActive && (c.UserId == null || c.UserId == userId))
+            .OrderByDescending(c => c.IsDefault)
+            .ThenBy(c => c.Name)
+            .ToListAsync(cancellationToken);
+    }
+}

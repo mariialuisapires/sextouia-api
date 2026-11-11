@@ -1,0 +1,130 @@
+# SextouIA
+
+App mobile de planejamento financeiro com ciclo semanal e IA. É o TCC de Análise e Desenvolvimento de Sistemas (ULBRA Torres) da Maria Pires. Público: jovens de 18 a 30 anos.
+
+## Como trabalhar neste projeto
+
+- Responda sempre em português do Brasil.
+- Antes de criar ou alterar arquivos, explique em poucas linhas o que vai produzir e por quê.
+- Trabalhe uma sprint por vez (lista no fim). Ao concluir um item: rode `dotnet build` / `dotnet test` ou o app, mostre como testar e sugira a mensagem de commit. Não faça commit sem a Maria pedir.
+- O script `database/01_sextouia_database.sql` é a fonte da verdade do banco. Não crie migrations do EF Core. Se o schema precisar mudar, altere o SQL e avise que é preciso recriar o volume.
+- Nunca coloque segredos em arquivos versionados.
+
+## Stack
+
+- Backend: C# / ASP.NET Core (.NET 10), Clean Architecture, EF Core com Npgsql, JWT, BCrypt.
+- Banco: PostgreSQL 16 via Docker Compose.
+- Mobile: React Native + Expo (TypeScript, Expo Router).
+- IA: API de LLM (OpenAI ou Anthropic) atrás da interface `IAIService`, com fallback por regras de palavras-chave.
+
+## Estrutura
+
+```
+sextouia/
+├── CLAUDE.md
+├── docker-compose.yml
+├── database/01_sextouia_database.sql
+├── docs/                            referências (protótipo HTML, documento AP2)
+├── backend/
+│   ├── SextouIA.slnx
+│   ├── src/
+│   │   ├── SextouIA.Domain/          entidades e enums, sem dependências
+│   │   ├── SextouIA.Application/     interfaces, casos de uso, DTOs
+│   │   ├── SextouIA.Infrastructure/  EF Core, repositórios, BCrypt, JWT, LLM, parsers OFX/CSV
+│   │   └── SextouIA.API/             controllers, DI, autenticação, Program.cs
+│   └── tests/SextouIA.Tests/         xUnit
+└── mobile/                          app Expo
+    └── src/app/                      telas (Expo Router, padrão do Expo SDK 58)
+        src/services/, src/components/, src/constants/
+```
+
+Dependências entre camadas: Application → Domain; Infrastructure → Application + Domain; API → Application + Infrastructure. O Domain não referencia nada.
+
+## Banco de dados
+
+- Subir: `docker compose up -d`. O script roda sozinho só quando o volume está vazio. Para recriar: `docker compose down -v && docker compose up -d` (apaga os dados).
+- Connection string local: `Host=localhost;Port=5433;Database=sextouia;Username=sextouia;Password=sextouia_dev`
+- Tabelas: `users`, `categories`, `weekly_budgets`, `transactions`, `goals`, `achievements`, `ai_suggestions`.
+- ENUMs: `transaction_type` (income, expense), `transaction_source` (manual, ofx, csv), `budget_status` (active, closed), `goal_status` (active, completed, cancelled), `achievement_type` (streak, saving, goal, milestone), `suggestion_type` (tip, alert, insight, weekly_summary).
+
+Mapeamento no EF Core (tabelas já existem):
+
+```csharp
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), npgsql =>
+    {
+        npgsql.MapEnum<TransactionType>("transaction_type");
+        npgsql.MapEnum<TransactionSource>("transaction_source");
+        npgsql.MapEnum<BudgetStatus>("budget_status");
+        npgsql.MapEnum<GoalStatus>("goal_status");
+        npgsql.MapEnum<AchievementType>("achievement_type");
+        npgsql.MapEnum<SuggestionType>("suggestion_type");
+    })
+    .UseSnakeCaseNamingConvention());
+```
+
+- `DbSet`s no plural, iguais às tabelas: `Users`, `Categories`, `WeeklyBudgets`, `Transactions`, `Goals`, `Achievements`, `AiSuggestions` (escrito `Ai`, para gerar `ai_suggestions`).
+- Membros dos enums em PascalCase (`Income`, `WeeklySummary`); o Npgsql converte para snake_case.
+
+Regras do banco que o código precisa respeitar:
+
+- `weekly_budgets.total_spent` é mantido pelo trigger `fn_update_budget_spent` em INSERT e DELETE de despesas. Não some no código; releia o orçamento depois de salvar. O trigger não trata UPDATE: ao editar valor, tipo ou semana de uma despesa, trate isso (por exemplo, ajustando o trigger no SQL).
+- Semana = segunda a domingo (`week_end - week_start = 6`), uma por usuário (`UNIQUE (user_id, week_start)`).
+- `total_budget > 0`: exigir `weekly_income > 0` no cadastro.
+- `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.
+- `goals.current_amount <= target_amount`; ao atingir o alvo, `status = completed` e `completed_at` preenchido.
+- `ai_suggestions.confidence` entre 0 e 1.
+
+## Backend
+
+Pacotes:
+
+- Infrastructure: `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `BCrypt.Net-Next`, `System.IdentityModel.Tokens.Jwt`, `CsvHelper`
+- API: `Microsoft.AspNetCore.Authentication.JwtBearer`, `Scalar.AspNetCore`
+
+Segredos via user-secrets no projeto da API: `Jwt:Key` e `AI:ApiKey`. Sem `AI:ApiKey`, a categorização usa só as regras.
+
+Rodar (aceitando conexões do celular na rede): `dotnet watch --project backend/src/SextouIA.API --urls http://0.0.0.0:5080`. Documentação interativa em `http://localhost:5080/scalar` (`app.MapOpenApi()` + `app.MapScalarApiReference()`).
+
+Endpoints (todos exceto auth exigem JWT):
+
+| Método | Rota | Uso |
+| --- | --- | --- |
+| POST | /api/auth/register | Cadastro |
+| POST | /api/auth/login | Login, devolve JWT |
+| GET, PUT | /api/users/me | Perfil e renda semanal |
+| GET, POST | /api/categories | Padrão + personalizadas |
+| GET | /api/budgets/current | Orçamento da semana; cria se não existir |
+| GET | /api/budgets | Histórico de semanas |
+| GET | /api/transactions | Filtros `type`, `uncategorized` |
+| POST, PUT, DELETE | /api/transactions | CRUD; vincula ao orçamento da semana da data |
+| POST | /api/transactions/import | Upload OFX (blocos `<STMTTRN>`) ou CSV; salva com `is_categorized = false` |
+| POST | /api/transactions/categorize | Categoriza pendentes (LLM com fallback de regras) |
+| GET, POST, PUT | /api/goals | Metas |
+| POST | /api/goals/{id}/deposit | Aporte na meta |
+| GET | /api/achievements | Conquistas |
+| GET | /api/suggestions/current | Sugestões da semana |
+| POST | /api/suggestions/generate | Gera sugestões com a IA |
+| PATCH | /api/suggestions/{id}/feedback | Útil / não útil |
+
+## Mobile
+
+- Criado com `npx create-expo-app@latest mobile`. Libs: `axios`, `@tanstack/react-query`, `expo-secure-store` (token), `expo-document-picker` (extratos).
+- Rodar o app: `cd mobile && npm start` (não `npx expo start` direto). Os scripts usam `__UNSAFE_EXPO_HOME_DIRECTORY=$HOME/.expo-pessoal`, um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
+- URL da API em `mobile/.env`: `EXPO_PUBLIC_API_URL=http://<IP do Mac>:5080/api` (descobrir com `ipconfig getifaddr en0`; `localhost` não funciona no celular). Variáveis `EXPO_PUBLIC_` vão dentro do app: nunca coloque segredos nelas.
+- Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`.
+- Tab bar com 5 itens: Início, Transações, + (abre Nova Transação), Metas, Perfil.
+- Visual: se existir `docs/prototipo_sextouia.html`, ele é a referência. Tokens: primária `#2E86AB`, primária escura `#1A5276`, primária clara `#E8F4F8`, fundo `#F8FAFC`, superfície `#FFFFFF`, borda `#E2E8F0`, texto `#0F172A` / `#475569` / `#94A3B8`, verde `#10B981`, vermelho `#EF4444`, laranja `#F59E0B`, roxo `#8B5CF6`, rosa `#EC4899`, raio 14px, fonte Inter.
+
+## Plano de sprints (uma semana cada)
+
+1. **Ambiente:** banco no Docker com 13 categorias; solution com as 4 camadas compilando; `GET /api/categories` respondendo; app Expo abrindo no celular.
+2. **Autenticação:** cadastro e login com JWT; telas Login e Cadastro; token no SecureStore. Marco: login de ponta a ponta no celular.
+3. **Orçamento:** orçamento da semana atual; CRUD de transações; telas Dashboard e Transações.
+4. **Metas:** CRUD de metas e aportes; telas Metas e Nova Meta; Nova Transação pelo botão +. Marco: uma semana inteira registrada no app.
+5. **Importação:** OFX e CSV; `RuleBasedCategorizer`; tela Importar Extrato.
+6. **IA:** `LLMService` com fallback para as regras; sugestões semanais e feedback; telas Categorização e Sugestão. Marco: extrato real categorizado pela IA.
+7. **Conquistas:** regras de conquistas; telas Conquistas e Perfil; ajustes visuais.
+8. **Entrega:** testes xUnit (semana segunda–domingo, categorizador, conclusão de metas); deploy no Render + Neon; questionário de usabilidade.
+
+Deploy futuro: no Render, configurações viram variáveis com `__` (`ConnectionStrings__DefaultConnection`, `Jwt__Key`, `AI__ApiKey`); no Neon, roda-se o mesmo script SQL.

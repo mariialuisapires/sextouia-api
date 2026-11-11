@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
