@@ -36,6 +36,19 @@ public class GoalsController(GoalService goalService) : ControllerBase
         return Ok(await goalService.UpdateAsync(User.GetUserId(), id, request, cancellationToken));
     }
 
+    /// <summary>Apaga a meta.</summary>
+    /// <remarks>
+    /// keepTransactions=false (padrão): apaga também as despesas dos aportes e o valor volta ao saldo das semanas.
+    /// keepTransactions=true: as despesas dos aportes ficam como gastos comuns.
+    /// </remarks>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Delete(Guid id, [FromQuery] bool keepTransactions, CancellationToken cancellationToken)
+    {
+        await goalService.DeleteAsync(User.GetUserId(), id, keepTransactions, cancellationToken);
+        return NoContent();
+    }
+
     /// <summary>Aporte na meta. Ao atingir o valor alvo, a meta é concluída (status completed).</summary>
     [HttpPost("{id:guid}/deposit")]
     public async Task<ActionResult<GoalDto>> Deposit(Guid id, DepositRequest request, CancellationToken cancellationToken)

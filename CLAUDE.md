@@ -103,7 +103,7 @@ Endpoints (todos exceto auth exigem JWT):
 | POST, PUT, DELETE | /api/transactions | CRUD; vincula ao orçamento da semana da data |
 | POST | /api/transactions/import | Upload OFX (blocos `<STMTTRN>`) ou CSV; salva com `is_categorized = false` |
 | POST | /api/transactions/categorize | Categoriza pendentes (LLM com fallback de regras) |
-| GET, POST, PUT | /api/goals | Metas |
+| GET, POST, PUT, DELETE | /api/goals | Metas (DELETE apaga junto os aportes, ou `?keepTransactions=true` para mantê-los como gastos) |
 | POST | /api/goals/{id}/deposit | Aporte na meta |
 | GET | /api/achievements | Conquistas |
 | GET | /api/suggestions/current | Sugestões da semana |

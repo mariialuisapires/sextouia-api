@@ -90,7 +90,7 @@ internal sealed class FakeTransactions(FakeCategories categories) : ITransaction
     }
 }
 
-internal sealed class FakeGoals : IGoalRepository
+internal sealed class FakeGoals(FakeTransactions transactions) : IGoalRepository
 {
     public List<Goal> Items { get; } = [];
 
@@ -107,6 +107,14 @@ internal sealed class FakeGoals : IGoalRepository
     }
 
     public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
+
+    public Task DeleteAsync(Goal goal, bool removeDeposits, CancellationToken ct = default)
+    {
+        if (removeDeposits) transactions.Items.RemoveAll(t => t.GoalId == goal.Id);
+        else foreach (var t in transactions.Items.Where(t => t.GoalId == goal.Id)) t.GoalId = null; // ON DELETE SET NULL
+        Items.Remove(goal);
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>Monta os casos de uso com os fakes ligados entre si, como no app.</summary>
@@ -120,7 +128,7 @@ internal sealed class TestApp
     public FakeCategories Categories { get; }
     public FakeBudgets Budgets { get; } = new();
     public FakeTransactions Transactions { get; }
-    public FakeGoals Goals { get; } = new();
+    public FakeGoals Goals { get; }
     public BudgetService BudgetService { get; }
     public TransactionService TransactionService { get; }
     public GoalService GoalService { get; }
@@ -131,6 +139,7 @@ internal sealed class TestApp
         var dates = new FixedDate(today);
         Categories = new FakeCategories([Alimentacao, Investimentos, .. extraCategories]);
         Transactions = new FakeTransactions(Categories);
+        Goals = new FakeGoals(Transactions);
         var users = new FakeUsers(new User { Id = UserId, WeeklyIncome = 500m, IsActive = true });
 
         BudgetService = new BudgetService(Budgets, users, dates);

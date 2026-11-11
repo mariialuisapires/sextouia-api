@@ -113,6 +113,16 @@ public class GoalService(
         return GoalDto.From(goal, dates.Today);
     }
 
+    /// <param name="keepTransactions">
+    /// false (padrão): apaga também as despesas dos aportes, devolvendo o valor ao saldo das semanas.
+    /// true: mantém essas despesas como gastos comuns.
+    /// </param>
+    public async Task DeleteAsync(Guid userId, Guid id, bool keepTransactions, CancellationToken cancellationToken = default)
+    {
+        var goal = await FindAsync(userId, id, cancellationToken);
+        await goals.DeleteAsync(goal, removeDeposits: !keepTransactions, cancellationToken);
+    }
+
     private async Task<Goal> FindAsync(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         return await goals.GetAsync(userId, id, cancellationToken)

@@ -33,4 +33,18 @@ public class GoalRepository(AppDbContext db) : IGoalRepository
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
+
+    public async Task DeleteAsync(Goal goal, bool removeDeposits, CancellationToken cancellationToken = default)
+    {
+        if (removeDeposits)
+        {
+            var deposits = await db.Transactions
+                .Where(t => t.GoalId == goal.Id && t.UserId == goal.UserId)
+                .ToListAsync(cancellationToken);
+            db.Transactions.RemoveRange(deposits);
+        }
+
+        db.Goals.Remove(goal);
+        await db.SaveChangesAsync(cancellationToken); // uma transação do banco: despesas e meta juntas
+    }
 }

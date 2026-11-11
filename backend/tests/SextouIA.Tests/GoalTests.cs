@@ -289,6 +289,46 @@ public class GoalServiceTests
     }
 
     [Fact]
+    public async Task Delete_PorPadrao_ApagaAMetaEAsDespesasDosAportes()
+    {
+        var meta = await Service.CreateAsync(Maria, Notebook());
+        await Aporte(meta.Id, 50m);
+        await _app.TransactionService.CreateAsync(Maria, new TransactionRequest
+        {
+            Description = "Mercado", Amount = 20m, Date = Hoje, Type = TransactionType.Expense,
+        });
+
+        await Service.DeleteAsync(Maria, meta.Id, keepTransactions: false);
+
+        Assert.Empty(_app.Goals.Items);
+        var sobrou = Assert.Single(_app.Transactions.Items); // só o Mercado: o aporte voltou para o saldo
+        Assert.Equal("Mercado", sobrou.Description);
+    }
+
+    [Fact]
+    public async Task Delete_MantendoLancamentos_ViramDespesasComuns()
+    {
+        var meta = await Service.CreateAsync(Maria, Notebook());
+        await Aporte(meta.Id, 50m);
+
+        await Service.DeleteAsync(Maria, meta.Id, keepTransactions: true);
+
+        Assert.Empty(_app.Goals.Items);
+        var despesa = Assert.Single(_app.Transactions.Items);
+        Assert.Null(despesa.GoalId); // agora pode ser editada como qualquer despesa
+        Assert.Equal(50m, despesa.Amount);
+    }
+
+    [Fact]
+    public async Task Delete_MetaDeOutroUsuario_LancaNotFound()
+    {
+        var meta = await Service.CreateAsync(Maria, Notebook());
+
+        await Assert.ThrowsAsync<NotFoundException>(() => Service.DeleteAsync(Guid.NewGuid(), meta.Id, keepTransactions: false));
+        Assert.Single(_app.Goals.Items);
+    }
+
+    [Fact]
     public async Task Update_AlvoAbaixoDoGuardado_LancaBusinessRule()
     {
         var meta = await Service.CreateAsync(Maria, Notebook(alvo: 1000m));
