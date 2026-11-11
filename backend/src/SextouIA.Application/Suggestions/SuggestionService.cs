@@ -93,6 +93,17 @@ public class SuggestionService(
         await suggestions.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>A pessoa abriu a análise: marca o lote como lido (conta para a conquista "Conselheiro").</summary>
+    public async Task MarkReadAsync(Guid userId, Guid suggestionId, CancellationToken cancellationToken = default)
+    {
+        var batch = await suggestions.GetBatchOfForUpdateAsync(userId, suggestionId, cancellationToken);
+        if (batch.Count == 0) throw new NotFoundException("Sugestão não encontrada.");
+        if (batch.All(s => s.IsRead)) return;
+
+        foreach (var s in batch) s.IsRead = true;
+        await suggestions.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<WeeklySnapshot> BuildSnapshotAsync(Guid userId, BudgetDto budget, CancellationToken cancellationToken = default)
     {
         var today = dates.Today;

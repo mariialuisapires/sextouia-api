@@ -14,4 +14,7 @@ public interface ISuggestionRepository
     Task AddBatchAsync(IReadOnlyList<AiSuggestion> batch, CancellationToken cancellationToken = default);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Quantas dicas (type = tip) o usuário já leu: conquista "Conselheiro".</summary>
+    Task<int> CountReadTipsAsync(Guid userId, CancellationToken cancellationToken = default);
 }

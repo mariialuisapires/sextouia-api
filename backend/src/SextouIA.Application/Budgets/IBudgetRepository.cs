@@ -15,6 +15,9 @@ public interface IBudgetRepository
 
     Task<IReadOnlyList<WeeklyBudget>> ListAsync(Guid userId, CancellationToken cancellationToken = default);
 
+    /// <summary>Troca o total do orçamento (nova renda semanal). total_spent continua com o trigger.</summary>
+    Task UpdateTotalBudgetAsync(Guid budgetId, decimal totalBudget, CancellationToken cancellationToken = default);
+
     /// <summary>Marca como closed os orçamentos ativos cuja semana já terminou.</summary>
     Task CloseEndedAsync(Guid userId, DateOnly today, DateTime closedAt, CancellationToken cancellationToken = default);
 }

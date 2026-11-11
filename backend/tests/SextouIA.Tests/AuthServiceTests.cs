@@ -26,6 +26,8 @@ public class AuthServiceTests
             Users.Add(user);
             return Task.CompletedTask;
         }
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class FakeTokenService : ITokenService

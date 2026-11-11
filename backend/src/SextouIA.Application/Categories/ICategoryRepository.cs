@@ -15,4 +15,9 @@ public interface ICategoryRepository
 
     /// <summary>Categoria padrão do sistema pelo nome (ex.: "Investimentos"), ou null.</summary>
     Task<Category?> GetDefaultByNameAsync(string name, CancellationToken cancellationToken = default);
+
+    /// <summary>Já existe categoria visível para o usuário com esse nome (sem diferenciar maiúsculas)?</summary>
+    Task<bool> NameTakenAsync(Guid userId, string name, CancellationToken cancellationToken = default);
+
+    Task AddAsync(Category category, CancellationToken cancellationToken = default);
 }

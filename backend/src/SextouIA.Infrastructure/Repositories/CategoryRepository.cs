@@ -24,4 +24,15 @@ public class CategoryRepository(AppDbContext db) : ICategoryRepository
 
     public Task<Category?> GetDefaultByNameAsync(string name, CancellationToken cancellationToken = default) =>
         db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == null && c.IsActive && c.Name == name, cancellationToken);
+
+    public Task<bool> NameTakenAsync(Guid userId, string name, CancellationToken cancellationToken = default) =>
+        db.Categories.AnyAsync(
+            c => c.IsActive && (c.UserId == null || c.UserId == userId) && c.Name.ToLower() == name.ToLower(),
+            cancellationToken);
+
+    public async Task AddAsync(Category category, CancellationToken cancellationToken = default)
+    {
+        db.Categories.Add(category);
+        await db.SaveChangesAsync(cancellationToken);
+    }
 }

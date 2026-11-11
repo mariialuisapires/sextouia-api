@@ -39,6 +39,11 @@ public class BudgetRepository(AppDbContext db) : IBudgetRepository
             .OrderByDescending(b => b.WeekStart)
             .ToListAsync(cancellationToken);
 
+    public Task UpdateTotalBudgetAsync(Guid budgetId, decimal totalBudget, CancellationToken cancellationToken = default) =>
+        db.WeeklyBudgets
+            .Where(b => b.Id == budgetId)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.TotalBudget, totalBudget), cancellationToken);
+
     public Task CloseEndedAsync(Guid userId, DateOnly today, DateTime closedAt, CancellationToken cancellationToken = default) =>
         db.WeeklyBudgets
             .Where(b => b.UserId == userId && b.Status == BudgetStatus.Active && b.WeekEnd < today)

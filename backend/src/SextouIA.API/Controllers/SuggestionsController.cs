@@ -33,4 +33,13 @@ public class SuggestionsController(SuggestionService suggestionService) : Contro
         await suggestionService.FeedbackAsync(User.GetUserId(), id, request.Useful, cancellationToken);
         return NoContent();
     }
+
+    /// <summary>Marca a análise como lida (a tela Sugestão chama ao abrir).</summary>
+    [HttpPost("{id:guid}/read")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> MarkRead(Guid id, CancellationToken cancellationToken)
+    {
+        await suggestionService.MarkReadAsync(User.GetUserId(), id, cancellationToken);
+        return NoContent();
+    }
 }

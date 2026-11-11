@@ -1,3 +1,4 @@
+using SextouIA.Application.Achievements;
 using SextouIA.Application.AI;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
@@ -29,11 +30,23 @@ internal sealed class FakeUsers(params User[] users) : IUserRepository
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default) => Task.FromResult<User?>(null);
     public Task<bool> EmailExistsAsync(string email, CancellationToken ct = default) => Task.FromResult(false);
     public Task AddAsync(User user, CancellationToken ct = default) => Task.CompletedTask;
+    public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
 }
 
-internal sealed class FakeCategories(params Category[] categories) : ICategoryRepository
+internal sealed class FakeCategories(params Category[] initial) : ICategoryRepository
 {
+    private readonly List<Category> categories = [.. initial];
     public IReadOnlyList<Category> Items => categories;
+
+    public Task<bool> NameTakenAsync(Guid userId, string name, CancellationToken ct = default) =>
+        Task.FromResult(categories.Any(c => c.IsActive && (c.UserId == null || c.UserId == userId)
+            && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)));
+
+    public Task AddAsync(Category category, CancellationToken ct = default)
+    {
+        categories.Add(category);
+        return Task.CompletedTask;
+    }
 
     public Task<IReadOnlyList<Category>> ListAvailableAsync(Guid? userId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Category>>(categories.Where(c => c.UserId == null || c.UserId == userId).ToList());
@@ -70,10 +83,28 @@ internal sealed class FakeBudgets : IBudgetRepository
         return Task.FromResult(budget);
     }
 
-    public Task<IReadOnlyList<WeeklyBudget>> ListAsync(Guid userId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<WeeklyBudget>>(Items.Where(b => b.UserId == userId).ToList());
+    public async Task<IReadOnlyList<WeeklyBudget>> ListAsync(Guid userId, CancellationToken ct = default)
+    {
+        // Relê cada semana (como o trigger deixaria total_spent no banco).
+        foreach (var b in Items.Where(b => b.UserId == userId).ToList()) await GetByWeekAsync(userId, b.WeekStart, ct);
+        return Items.Where(b => b.UserId == userId).OrderByDescending(b => b.WeekStart).ToList();
+    }
 
-    public Task CloseEndedAsync(Guid userId, DateOnly today, DateTime closedAt, CancellationToken ct = default) => Task.CompletedTask;
+    public Task UpdateTotalBudgetAsync(Guid budgetId, decimal totalBudget, CancellationToken ct = default)
+    {
+        foreach (var b in Items.Where(b => b.Id == budgetId)) b.TotalBudget = totalBudget;
+        return Task.CompletedTask;
+    }
+
+    public Task CloseEndedAsync(Guid userId, DateOnly today, DateTime closedAt, CancellationToken ct = default)
+    {
+        foreach (var b in Items.Where(b => b.UserId == userId && b.Status == BudgetStatus.Active && b.WeekEnd < today))
+        {
+            b.Status = BudgetStatus.Closed;
+            b.ClosedAt = closedAt;
+        }
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class FakeTransactions(FakeCategories categories) : ITransactionRepository
@@ -107,6 +138,12 @@ internal sealed class FakeTransactions(FakeCategories categories) : ITransaction
     {
         Items.AddRange(items);
         return Task.CompletedTask;
+    }
+
+    public Task<TransactionStats> GetStatsAsync(Guid userId, CancellationToken ct = default)
+    {
+        var mine = Items.Where(t => t.UserId == userId).ToList();
+        return Task.FromResult(new TransactionStats(mine.Count, mine.Count(t => !t.IsCategorized), mine.Count(t => t.Source != TransactionSource.Manual)));
     }
 
     public Task<IReadOnlyList<Transaction>> ListUncategorizedForUpdateAsync(Guid userId, CancellationToken ct = default) =>
@@ -178,6 +215,27 @@ internal sealed class FakeSuggestions : ISuggestionRepository
     }
 
     public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
+
+    public Task<int> CountReadTipsAsync(Guid userId, CancellationToken ct = default) =>
+        Task.FromResult(Items.Count(s => s.UserId == userId && s.Type == SuggestionType.Tip && s.IsRead));
+}
+
+internal sealed class FakeAchievements : IAchievementRepository
+{
+    public List<Achievement> Items { get; } = [];
+
+    public Task<IReadOnlyList<Achievement>> ListAsync(Guid userId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Achievement>>(Items.Where(a => a.UserId == userId).ToList());
+
+    public Task AddRangeAsync(IReadOnlyList<Achievement> achievements, CancellationToken ct = default)
+    {
+        foreach (var a in achievements.Where(a => !Items.Any(i => i.UserId == a.UserId && i.Title == a.Title)))
+        {
+            a.UnlockedAt = new DateTime(2026, 11, 11, 15, 0, 0);
+            Items.Add(a);
+        }
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>IA falsa: responde o que o teste mandar, ou falha, sem chamar o Claude.</summary>
@@ -225,6 +283,11 @@ internal sealed class TestApp
     public FakeAi Ai { get; } = new();
     public FakeSuggestions Suggestions { get; } = new();
     public SuggestionService SuggestionService { get; }
+    public FakeUsers Users { get; }
+    public FakeAchievements Achievements { get; } = new();
+    public AchievementService AchievementService { get; }
+    public UserService UserService { get; }
+    public CategoryService CategoryService { get; }
 
     public TestApp(DateOnly today, params Category[] extraCategories)
     {
@@ -234,7 +297,7 @@ internal sealed class TestApp
         Transactions = new FakeTransactions(Categories);
         Budgets.Transactions = () => Transactions.Items;
         Goals = new FakeGoals(Transactions);
-        var users = new FakeUsers(new User { Id = UserId, Name = "Maria Pires", WeeklyIncome = 500m, IsActive = true });
+        var users = Users = new FakeUsers(new User { Id = UserId, Name = "Maria Pires", WeeklyIncome = 500m, IsActive = true });
 
         BudgetService = new BudgetService(Budgets, users, dates);
         TransactionService = new TransactionService(Transactions, Categories, Goals, BudgetService, dates);
@@ -242,5 +305,8 @@ internal sealed class TestApp
         ImportService = new ImportService(Transactions, BudgetService, dates, [new OfxParser(), new CsvStatementParser()]);
         CategorizationService = new CategorizationService(Transactions, Categories, new RuleBasedCategorizer());
         SuggestionService = new SuggestionService(Suggestions, BudgetService, Transactions, Goals, users, Ai, dates);
+        AchievementService = new AchievementService(Achievements, BudgetService, Transactions, Goals, Suggestions);
+        UserService = new UserService(users, BudgetService);
+        CategoryService = new CategoryService(Categories);
     }
 }

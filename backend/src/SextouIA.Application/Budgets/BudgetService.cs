@@ -6,8 +6,15 @@ using SextouIA.Domain.Enums;
 
 namespace SextouIA.Application.Budgets;
 
-public class BudgetService(IBudgetRepository budgets, IUserRepository users, IDateProvider dates)
+public class BudgetService(IBudgetRepository budgets, IUserRepository users, IDateProvider dates) : IUserBudgetUpdater
 {
+    /// <summary>Nova renda semanal: se a semana atual já tem orçamento, ele passa a usar o novo valor.</summary>
+    public async Task ApplyIncomeToCurrentWeekAsync(Guid userId, decimal weeklyIncome, CancellationToken cancellationToken = default)
+    {
+        var current = await budgets.GetByWeekAsync(userId, Week.StartOf(dates.Today), cancellationToken);
+        if (current is not null) await budgets.UpdateTotalBudgetAsync(current.Id, weeklyIncome, cancellationToken);
+    }
+
     /// <summary>Orçamento da semana atual; cria se ainda não existir.</summary>
     public async Task<BudgetDto> GetCurrentAsync(Guid userId, CancellationToken cancellationToken = default)
     {

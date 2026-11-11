@@ -74,6 +74,9 @@ Regras do banco que o código precisa respeitar:
 - Categorização: `ICategorizer` = `AiCategorizer` (Claude com saída estruturada; aceita confiança ≥ 0,6 e só categorias da lista) e, para o resto ou se a IA falhar, `RuleBasedCategorizer` (palavras-chave, ordem importa: "uber eats" antes de "uber"; receitas só usam as regras de receita).
 - Sugestões: `SuggestionService` monta o `WeeklySnapshot` (aportes em metas ficam fora do gasto por categoria) e grava um lote em `ai_suggestions` (1 destaque `weekly_summary`/`alert`, 1 `insight`, 3 `tip`, mesmo `created_at`). Sem IA, `RuleBasedAdvice`. O feedback vale para o lote.
 - Toda falha da IA vira `AIUnavailableException` e cai nas regras; o app nunca quebra por causa da IA.
+- Conquistas: catálogo e regras em `AchievementRules` (função pura, as 12 do protótipo; "Velocista" virou "Tudo em ordem" porque o tempo de categorização não é medido). Só existe linha em `achievements` depois de desbloquear; o título é a identidade. Desbloqueada não se perde.
+- Renda semanal nova (`PUT /api/users/me`) vale para o orçamento da semana atual; semanas encerradas não mudam.
+- Categorias personalizadas guardam o emoji em `icon` (as padrão guardam o nome do ícone; o app converte).
 - Semana = segunda a domingo (`week_end - week_start = 6`), uma por usuário (`UNIQUE (user_id, week_start)`).
 - `total_budget > 0`: exigir `weekly_income > 0` no cadastro.
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.
@@ -109,17 +112,18 @@ Endpoints (todos exceto auth exigem JWT):
 | POST | /api/transactions/categorize | Categoriza pendentes (LLM com fallback de regras) |
 | GET, POST, PUT, DELETE | /api/goals | Metas (DELETE apaga junto os aportes, ou `?keepTransactions=true` para mantê-los como gastos) |
 | POST | /api/goals/{id}/deposit | Aporte na meta |
-| GET | /api/achievements | Conquistas |
+| GET | /api/achievements | Conquistas (avalia as regras e grava as novas; `newlyUnlocked` para o aviso) |
 | GET | /api/suggestions/current | Sugestões da semana |
 | POST | /api/suggestions/generate | Gera sugestões com a IA |
-| PATCH | /api/suggestions/{id}/feedback | Útil / não útil |
+| PATCH | /api/suggestions/{id}/feedback | Útil / não útil (vale para o lote) |
+| POST | /api/suggestions/{id}/read | Marca a análise como lida (conquista Conselheiro) |
 
 ## Mobile
 
 - Criado com `npx create-expo-app@latest mobile`. Libs: `axios`, `@tanstack/react-query`, `expo-secure-store` (token), `expo-document-picker` (extratos).
 - Rodar o app: `cd mobile && npm start` (não `npx expo start` direto). Os scripts usam `__UNSAFE_EXPO_HOME_DIRECTORY=$HOME/.expo-pessoal`, um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
 - URL da API em `mobile/.env`: `EXPO_PUBLIC_API_URL=http://<IP do Mac>:5080/api` (descobrir com `ipconfig getifaddr en0`; `localhost` não funciona no celular). Variáveis `EXPO_PUBLIC_` vão dentro do app: nunca coloque segredos nelas.
-- Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/meta/[id].tsx` (detalhe e aportes), `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`.
+- Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/meta/[id].tsx` (detalhe e aportes), `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`, `src/app/renda.tsx`, `src/app/categorias.tsx`, `src/app/historico.tsx`.
 - Tab bar com 5 itens: Início, Transações, + (abre Nova Transação), Metas, Perfil.
 - Visual: se existir `docs/prototipo_sextouia.html`, ele é a referência. Tokens: primária `#2E86AB`, primária escura `#1A5276`, primária clara `#E8F4F8`, fundo `#F8FAFC`, superfície `#FFFFFF`, borda `#E2E8F0`, texto `#0F172A` / `#475569` / `#94A3B8`, verde `#10B981`, vermelho `#EF4444`, laranja `#F59E0B`, roxo `#8B5CF6`, rosa `#EC4899`, raio 14px, fonte Inter.
 

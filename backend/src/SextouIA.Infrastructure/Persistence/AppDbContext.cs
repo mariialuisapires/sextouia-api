@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<WeeklyBudget> WeeklyBudgets => Set<WeeklyBudget>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Goal> Goals => Set<Goal>();
+    public DbSet<Achievement> Achievements => Set<Achievement>();
     public DbSet<AiSuggestion> AiSuggestions => Set<AiSuggestion>(); // "Ai" para gerar ai_suggestions
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -67,6 +68,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             goal.Property(g => g.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             goal.Ignore(g => g.Remaining); // calculado, não é coluna
+        });
+
+        modelBuilder.Entity<Achievement>(achievement =>
+        {
+            achievement.Property(a => a.UnlockedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
 
         modelBuilder.Entity<AiSuggestion>(suggestion =>

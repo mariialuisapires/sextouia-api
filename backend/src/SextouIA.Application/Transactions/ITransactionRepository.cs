@@ -24,4 +24,9 @@ public interface ITransactionRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
     Task RemoveAsync(Transaction transaction, CancellationToken cancellationToken = default);
+
+    /// <summary>Contagens para as conquistas: total, sem categoria e importadas (OFX/CSV).</summary>
+    Task<TransactionStats> GetStatsAsync(Guid userId, CancellationToken cancellationToken = default);
 }
+
+public record TransactionStats(int Total, int Uncategorized, int Imported);

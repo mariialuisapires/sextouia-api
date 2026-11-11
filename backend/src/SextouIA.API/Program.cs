@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using SextouIA.API.Auth;
 using SextouIA.API.Errors;
+using SextouIA.Application.Achievements;
 using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categorization;
@@ -43,11 +44,13 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<BudgetService>();
+builder.Services.AddScoped<IUserBudgetUpdater>(sp => sp.GetRequiredService<BudgetService>());
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<GoalService>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<CategorizationService>();
 builder.Services.AddScoped<SuggestionService>();
+builder.Services.AddScoped<AchievementService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

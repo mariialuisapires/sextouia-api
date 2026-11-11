@@ -21,4 +21,6 @@ public class UserRepository(AppDbContext db) : IUserRepository
         db.Users.Add(user);
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
 }

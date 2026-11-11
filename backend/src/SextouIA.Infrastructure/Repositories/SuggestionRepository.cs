@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SextouIA.Application.Suggestions;
 using SextouIA.Domain.Entities;
+using SextouIA.Domain.Enums;
 using SextouIA.Infrastructure.Persistence;
 
 namespace SextouIA.Infrastructure.Repositories;
@@ -34,4 +35,7 @@ public class SuggestionRepository(AppDbContext db) : ISuggestionRepository
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
+
+    public Task<int> CountReadTipsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.AiSuggestions.CountAsync(s => s.UserId == userId && s.Type == SuggestionType.Tip && s.IsRead, cancellationToken);
 }

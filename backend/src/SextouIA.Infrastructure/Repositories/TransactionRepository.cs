@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SextouIA.Application.Transactions;
 using SextouIA.Domain.Entities;
+using SextouIA.Domain.Enums;
 using SextouIA.Infrastructure.Persistence;
 
 namespace SextouIA.Infrastructure.Repositories;
@@ -58,5 +59,14 @@ public class TransactionRepository(AppDbContext db) : ITransactionRepository
     {
         db.Transactions.Remove(transaction);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<TransactionStats> GetStatsAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var mine = db.Transactions.Where(t => t.UserId == userId);
+        return new TransactionStats(
+            await mine.CountAsync(cancellationToken),
+            await mine.CountAsync(t => !t.IsCategorized, cancellationToken),
+            await mine.CountAsync(t => t.Source != TransactionSource.Manual, cancellationToken));
     }
 }
