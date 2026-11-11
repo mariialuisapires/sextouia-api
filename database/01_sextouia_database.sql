@@ -215,6 +215,7 @@ CREATE TABLE goals (
     target_amount   DECIMAL(10,2)   NOT NULL,
     current_amount  DECIMAL(10,2)   NOT NULL DEFAULT 0.00,
     deadline        DATE            NULL,
+    emoji           VARCHAR(16)     NOT NULL DEFAULT '🎯',
     status          goal_status     NOT NULL DEFAULT 'active',
     created_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at    TIMESTAMP       NULL,
@@ -234,6 +235,7 @@ COMMENT ON TABLE goals IS 'Metas financeiras de economia do usuário';
 COMMENT ON COLUMN goals.target_amount IS 'Valor alvo que o usuário deseja alcançar';
 COMMENT ON COLUMN goals.current_amount IS 'Valor já acumulado em direção à meta';
 COMMENT ON COLUMN goals.deadline IS 'Data limite opcional para atingir a meta';
+COMMENT ON COLUMN goals.emoji IS 'Emoji escolhido pelo usuário para representar a meta (ex.: ✈️, 💻)';
 
 -- Índices
 CREATE INDEX idx_goals_user ON goals (user_id);

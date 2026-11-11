@@ -73,7 +73,8 @@ Regras do banco que o código precisa respeitar:
 - Semana = segunda a domingo (`week_end - week_start = 6`), uma por usuário (`UNIQUE (user_id, week_start)`).
 - `total_budget > 0`: exigir `weekly_income > 0` no cadastro.
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.
-- `goals.current_amount <= target_amount`; ao atingir o alvo, `status = completed` e `completed_at` preenchido.
+- `goals.current_amount <= target_amount`; ao atingir o alvo, `status = completed` e `completed_at` preenchido (regra em `Goal.Deposit`). Aporte maior do que o que falta é recusado.
+- `goals.emoji` (VARCHAR(16), padrão 🎯) guarda o emoji escolhido na tela Nova Meta.
 - `ai_suggestions.confidence` entre 0 e 1.
 
 ## Backend
@@ -113,7 +114,7 @@ Endpoints (todos exceto auth exigem JWT):
 - Criado com `npx create-expo-app@latest mobile`. Libs: `axios`, `@tanstack/react-query`, `expo-secure-store` (token), `expo-document-picker` (extratos).
 - Rodar o app: `cd mobile && npm start` (não `npx expo start` direto). Os scripts usam `__UNSAFE_EXPO_HOME_DIRECTORY=$HOME/.expo-pessoal`, um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
 - URL da API em `mobile/.env`: `EXPO_PUBLIC_API_URL=http://<IP do Mac>:5080/api` (descobrir com `ipconfig getifaddr en0`; `localhost` não funciona no celular). Variáveis `EXPO_PUBLIC_` vão dentro do app: nunca coloque segredos nelas.
-- Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`.
+- Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/meta/[id].tsx` (detalhe e aportes), `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`.
 - Tab bar com 5 itens: Início, Transações, + (abre Nova Transação), Metas, Perfil.
 - Visual: se existir `docs/prototipo_sextouia.html`, ele é a referência. Tokens: primária `#2E86AB`, primária escura `#1A5276`, primária clara `#E8F4F8`, fundo `#F8FAFC`, superfície `#FFFFFF`, borda `#E2E8F0`, texto `#0F172A` / `#475569` / `#94A3B8`, verde `#10B981`, vermelho `#EF4444`, laranja `#F59E0B`, roxo `#8B5CF6`, rosa `#EC4899`, raio 14px, fonte Inter.
 

@@ -10,6 +10,7 @@ using SextouIA.API.Errors;
 using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
+using SextouIA.Application.Goals;
 using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Infrastructure;
@@ -36,6 +37,7 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<BudgetService>();
 builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<GoalService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

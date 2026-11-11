@@ -4,6 +4,7 @@ using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
 using SextouIA.Application.Common;
+using SextouIA.Application.Goals;
 using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Domain.Enums;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IBudgetRepository, BudgetRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
+        services.AddScoped<IGoalRepository, GoalRepository>();
 
         services.AddSingleton<IDateProvider>(new DateProvider(timeZoneId));
 

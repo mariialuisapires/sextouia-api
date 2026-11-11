@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<WeeklyBudget> WeeklyBudgets => Set<WeeklyBudget>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
+    public DbSet<Goal> Goals => Set<Goal>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -54,6 +55,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany()
                 .HasForeignKey(t => t.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Goal>(goal =>
+        {
+            goal.Property(g => g.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            goal.Ignore(g => g.Remaining); // calculado, não é coluna
         });
     }
 }
