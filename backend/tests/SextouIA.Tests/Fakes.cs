@@ -1,11 +1,15 @@
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categories;
 using SextouIA.Application.Common;
+using SextouIA.Application.Categorization;
 using SextouIA.Application.Goals;
+using SextouIA.Application.Imports;
 using SextouIA.Application.Transactions;
 using SextouIA.Application.Users;
 using SextouIA.Domain.Entities;
 using SextouIA.Domain.Enums;
+using SextouIA.Infrastructure.Categorization;
+using SextouIA.Infrastructure.Imports;
 
 namespace SextouIA.Tests;
 
@@ -73,13 +77,26 @@ internal sealed class FakeTransactions(FakeCategories categories) : ITransaction
         Task.FromResult(Items.FirstOrDefault(x => x.Id == id && x.UserId == userId));
 
     public Task<IReadOnlyList<Transaction>> ListAsync(Guid userId, TransactionFilter filter, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Transaction>>(Items.Where(t => t.UserId == userId).ToList());
+        Task.FromResult<IReadOnlyList<Transaction>>(Items
+            .Where(t => t.UserId == userId)
+            .Where(t => filter.From is null || t.Date >= filter.From)
+            .Where(t => filter.To is null || t.Date <= filter.To)
+            .ToList());
 
     public Task AddAsync(Transaction transaction, CancellationToken ct = default)
     {
         Items.Add(transaction);
         return Task.CompletedTask;
     }
+
+    public Task AddRangeAsync(IReadOnlyList<Transaction> items, CancellationToken ct = default)
+    {
+        Items.AddRange(items);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<Transaction>> ListUncategorizedForUpdateAsync(Guid userId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Transaction>>(Items.Where(t => t.UserId == userId && !t.IsCategorized).ToList());
 
     public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
 
@@ -132,6 +149,8 @@ internal sealed class TestApp
     public BudgetService BudgetService { get; }
     public TransactionService TransactionService { get; }
     public GoalService GoalService { get; }
+    public ImportService ImportService { get; }
+    public CategorizationService CategorizationService { get; }
 
     public TestApp(DateOnly today, params Category[] extraCategories)
     {
@@ -145,5 +164,7 @@ internal sealed class TestApp
         BudgetService = new BudgetService(Budgets, users, dates);
         TransactionService = new TransactionService(Transactions, Categories, Goals, BudgetService, dates);
         GoalService = new GoalService(Goals, Transactions, Categories, BudgetService, dates);
+        ImportService = new ImportService(Transactions, BudgetService, dates, [new OfxParser(), new CsvStatementParser()]);
+        CategorizationService = new CategorizationService(Transactions, Categories, new RuleBasedCategorizer());
     }
 }

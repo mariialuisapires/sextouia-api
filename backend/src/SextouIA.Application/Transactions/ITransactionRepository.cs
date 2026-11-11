@@ -14,6 +14,12 @@ public interface ITransactionRepository
 
     Task AddAsync(Transaction transaction, CancellationToken cancellationToken = default);
 
+    /// <summary>Insere várias transações num único SaveChanges (importação de extrato).</summary>
+    Task AddRangeAsync(IReadOnlyList<Transaction> items, CancellationToken cancellationToken = default);
+
+    /// <summary>Transações sem categoria do usuário, prontas para receber categoria e salvar.</summary>
+    Task<IReadOnlyList<Transaction>> ListUncategorizedForUpdateAsync(Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>Salva as alterações feitas numa transação obtida por <see cref="GetForUpdateAsync"/>.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 

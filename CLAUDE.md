@@ -70,6 +70,8 @@ Regras do banco que o código precisa respeitar:
 
 - `weekly_budgets.total_spent` é mantido pelo trigger `fn_update_budget_spent` em INSERT, UPDATE (valor, tipo ou semana) e DELETE de despesas. Não some no código; releia o orçamento depois de salvar.
 - "Hoje" e a semana atual usam o fuso `App:TimeZone` (`America/Sao_Paulo`), não o do servidor.
+- Importação (`ImportService`): OFX 1.x/2.x e CSV com colunas reconhecidas pelo nome (Nubank, Inter, débito/crédito); texto em UTF-8 ou Windows-1252. Datas futuras são ignoradas e reimportar o mesmo arquivo não duplica (compara data, valor, tipo e descrição). `creditCard=true` inverte os sinais de CSV de fatura de cartão. Cada transação vai para o orçamento da semana da sua data.
+- Categorização: `ICategorizer`; hoje `RuleBasedCategorizer` (palavras-chave, ordem importa: "uber eats" antes de "uber"). Receitas só usam as regras de receita.
 - Semana = segunda a domingo (`week_end - week_start = 6`), uma por usuário (`UNIQUE (user_id, week_start)`).
 - `total_budget > 0`: exigir `weekly_income > 0` no cadastro.
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.

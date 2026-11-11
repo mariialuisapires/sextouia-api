@@ -1,0 +1,9 @@
+Extrato Conta Corrente
+Conta ;12345-6 (dados fictícios para teste)
+Período ;02/11/2026 a 10/11/2026
+
+Data Lançamento;Histórico;Descrição;Valor;Saldo
+03/11/2026;Compra no débito;PADARIA PÃO QUENTE;-12,50;487,50
+05/11/2026;Compra no débito;RENNER;-64,20;423,30
+08/11/2026;Compra no débito;CINEMARK;-35,00;388,30
+10/11/2026;Pix enviado;Maria Souza;-20,00;368,30

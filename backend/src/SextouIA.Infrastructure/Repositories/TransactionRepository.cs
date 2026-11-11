@@ -40,6 +40,18 @@ public class TransactionRepository(AppDbContext db) : ITransactionRepository
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task AddRangeAsync(IReadOnlyList<Transaction> items, CancellationToken cancellationToken = default)
+    {
+        db.Transactions.AddRange(items);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Transaction>> ListUncategorizedForUpdateAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        await db.Transactions
+            .Where(t => t.UserId == userId && !t.IsCategorized)
+            .OrderByDescending(t => t.Date)
+            .ToListAsync(cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => db.SaveChangesAsync(cancellationToken);
 
     public async Task RemoveAsync(Transaction transaction, CancellationToken cancellationToken = default)
