@@ -19,8 +19,15 @@ App mobile de planejamento financeiro com ciclo semanal e IA. É o TCC de Análi
 
 ## Estrutura
 
+Dois repositórios no GitHub (perfil `mariialuisapires`, públicos), em pastas irmãs no Mac:
+
+- `~/Downloads/sextouia` → `github.com/mariialuisapires/sextouia-api` (backend, banco, Docker, Render, docs, este CLAUDE.md)
+- `~/Downloads/sextouia-app` → `github.com/mariialuisapires/sextouia-app` (app Expo, na raiz do repositório)
+
+O `gh` do TCC usa um perfil separado: `GH_CONFIG_DIR=$HOME/.gh-pessoal` (conta `mariialuisapires`). O Keychain do Mac tem outra credencial do GitHub que não deve ser usada; por isso cada repositório tem um `credential.helper` local apontando para esse perfil.
+
 ```
-sextouia/
+sextouia/                            (repo sextouia-api)
 ├── CLAUDE.md
 ├── docker-compose.yml
 ├── database/01_sextouia_database.sql
@@ -33,9 +40,10 @@ sextouia/
 │   │   ├── SextouIA.Infrastructure/  EF Core, repositórios, BCrypt, JWT, LLM, parsers OFX/CSV
 │   │   └── SextouIA.API/             controllers, DI, autenticação, Program.cs
 │   └── tests/SextouIA.Tests/         xUnit
-└── mobile/                          app Expo
-    └── src/app/                      telas (Expo Router, padrão do Expo SDK 58)
-        src/services/, src/components/, src/constants/
+
+sextouia-app/                        (repo sextouia-app) app Expo
+└── src/app/                          telas (Expo Router, padrão do Expo SDK 58)
+    src/services/, src/components/, src/constants/
 ```
 
 Dependências entre camadas: Application → Domain; Infrastructure → Application + Domain; API → Application + Infrastructure. O Domain não referencia nada.
@@ -118,11 +126,11 @@ Endpoints (todos exceto auth exigem JWT):
 | PATCH | /api/suggestions/{id}/feedback | Útil / não útil (vale para o lote) |
 | POST | /api/suggestions/{id}/read | Marca a análise como lida (conquista Conselheiro) |
 
-## Mobile
+## Mobile (repo `sextouia-app`, pasta `~/Downloads/sextouia-app`)
 
-- Criado com `npx create-expo-app@latest mobile`. Libs: `axios`, `@tanstack/react-query`, `expo-secure-store` (token), `expo-document-picker` (extratos).
-- Rodar o app: `cd mobile && npm start` (não `npx expo start` direto). Os scripts usam `__UNSAFE_EXPO_HOME_DIRECTORY=$HOME/.expo-pessoal`, um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
-- URL da API em `mobile/.env`: `EXPO_PUBLIC_API_URL=http://<IP do Mac>:5080/api` (descobrir com `ipconfig getifaddr en0`; `localhost` não funciona no celular). Variáveis `EXPO_PUBLIC_` vão dentro do app: nunca coloque segredos nelas.
+- Criado com `npx create-expo-app@latest mobile` (depois separado em repositório próprio). Libs: `axios`, `@tanstack/react-query`, `expo-secure-store` (token), `expo-document-picker` (extratos).
+- Rodar o app: `cd ~/Downloads/sextouia-app && npm start` (não `npx expo start` direto). Os scripts usam `__UNSAFE_EXPO_HOME_DIRECTORY=$HOME/.expo-pessoal`, um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
+- URL da API em `sextouia-app/.env`: `EXPO_PUBLIC_API_URL=http://<IP do Mac>:5080/api` (descobrir com `ipconfig getifaddr en0`; `localhost` não funciona no celular). Variáveis `EXPO_PUBLIC_` vão dentro do app: nunca coloque segredos nelas.
 - Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/meta/[id].tsx` (detalhe e aportes), `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`, `src/app/renda.tsx`, `src/app/categorias.tsx`, `src/app/historico.tsx`.
 - Tab bar com 5 itens: Início, Transações, + (abre Nova Transação), Metas, Perfil.
 - Visual: se existir `docs/prototipo_sextouia.html`, ele é a referência. Tokens: primária `#2E86AB`, primária escura `#1A5276`, primária clara `#E8F4F8`, fundo `#F8FAFC`, superfície `#FFFFFF`, borda `#E2E8F0`, texto `#0F172A` / `#475569` / `#94A3B8`, verde `#10B981`, vermelho `#EF4444`, laranja `#F59E0B`, roxo `#8B5CF6`, rosa `#EC4899`, raio 14px, fonte Inter.

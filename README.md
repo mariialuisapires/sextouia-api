@@ -3,6 +3,11 @@
 Aplicativo mobile de planejamento financeiro com **ciclo semanal** e **IA**, para jovens de 18 a 30 anos.
 TCC de Análise e Desenvolvimento de Sistemas (ULBRA Torres), de Maria Pires.
 
+O projeto tem dois repositórios:
+
+- **[sextouia-api](https://github.com/mariialuisapires/sextouia-api)** (este): API em .NET, banco de dados, deploy e documentação.
+- **[sextouia-app](https://github.com/mariialuisapires/sextouia-app)**: aplicativo em React Native + Expo.
+
 A pessoa informa a renda semanal; cada semana (segunda a domingo) vira um orçamento. Ela registra gastos à mão ou importa o extrato do banco (OFX/CSV), o app categoriza as transações, sugere onde economizar, acompanha metas com aportes e premia a constância com conquistas.
 
 ## Funcionalidades
@@ -33,8 +38,9 @@ backend/src/
 ├── SextouIA.Infrastructure/  EF Core, repositórios, JWT, BCrypt, leitores OFX/CSV, LLMService
 └── SextouIA.API/             controllers, DI, autenticação, Program.cs
 backend/tests/SextouIA.Tests/ xUnit
-mobile/src/app/               telas (Expo Router)
 ```
+
+No repositório do app: `src/app/` (telas, Expo Router), `src/services/` (chamadas à API), `src/components/`.
 
 Dependências: Application → Domain; Infrastructure → Application + Domain; API → Application + Infrastructure.
 
@@ -50,8 +56,10 @@ docker compose up -d
 dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)" --project backend/src/SextouIA.API
 dotnet watch --project backend/src/SextouIA.API --urls http://0.0.0.0:5080
 
-# 3) App
-cd mobile
+# 3) App (outro repositório, na pasta ao lado)
+cd ..
+git clone https://github.com/mariialuisapires/sextouia-app.git
+cd sextouia-app
 cp .env.example .env          # e troque pelo IP do computador: ipconfig getifaddr en0
 npm install
 npm start                     # escaneie o QR code com o Expo Go
@@ -107,7 +115,7 @@ No plano gratuito, o serviço "dorme" após 15 minutos sem uso e leva até ~1 mi
 
 ### 3. App apontando para o Render
 
-Em `mobile/.env`: `EXPO_PUBLIC_API_URL=https://<seu-servico>.onrender.com/api` e reinicie com `npm start -- --clear`.
+No `.env` do [sextouia-app](https://github.com/mariialuisapires/sextouia-app): `EXPO_PUBLIC_API_URL=https://<seu-servico>.onrender.com/api` e reinicie com `npm start -- --clear`.
 
 ## Documentação
 
