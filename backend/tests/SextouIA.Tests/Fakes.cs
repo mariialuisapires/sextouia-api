@@ -165,6 +165,9 @@ internal sealed class FakeGoals(FakeTransactions transactions) : IGoalRepository
     public Task<Goal?> GetAsync(Guid userId, Guid id, CancellationToken ct = default) =>
         Task.FromResult(Items.FirstOrDefault(g => g.Id == id && g.UserId == userId));
 
+    // Em memória não há concorrência: o bloqueio de linha é testado em SextouIA.IntegrationTests.
+    public Task<Goal?> GetForUpdateAsync(Guid userId, Guid id, CancellationToken ct = default) => GetAsync(userId, id, ct);
+
     public Task<IReadOnlyList<Goal>> ListAsync(Guid userId, GoalStatus? status, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Goal>>(Items.Where(g => g.UserId == userId && (status == null || g.Status == status)).ToList());
 
@@ -264,6 +267,13 @@ internal sealed class FakeAi : IAIService
 }
 
 /// <summary>Monta os casos de uso com os fakes ligados entre si, como no app.</summary>
+/// <summary>Sem banco, a "transação" só executa o trabalho.</summary>
+internal sealed class FakeUnitOfWork : IUnitOfWork
+{
+    public Task<T> InTransactionAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken = default) =>
+        work(cancellationToken);
+}
+
 internal sealed class TestApp
 {
     public static readonly Category Alimentacao = new() { Id = Guid.NewGuid(), Name = "Alimentação", Icon = "utensils", Color = "#EF4444", IsActive = true, IsDefault = true };
@@ -300,8 +310,8 @@ internal sealed class TestApp
         var users = Users = new FakeUsers(new User { Id = UserId, Name = "Maria Pires", WeeklyIncome = 500m, IsActive = true });
 
         BudgetService = new BudgetService(Budgets, users, dates);
-        TransactionService = new TransactionService(Transactions, Categories, Goals, BudgetService, dates);
-        GoalService = new GoalService(Goals, Transactions, Categories, BudgetService, dates);
+        TransactionService = new TransactionService(Transactions, Categories, Goals, BudgetService, new FakeUnitOfWork(), dates);
+        GoalService = new GoalService(Goals, Transactions, Categories, BudgetService, new FakeUnitOfWork(), dates);
         ImportService = new ImportService(Transactions, BudgetService, dates, [new OfxParser(), new CsvStatementParser()]);
         CategorizationService = new CategorizationService(Transactions, Categories, new RuleBasedCategorizer());
         SuggestionService = new SuggestionService(Suggestions, BudgetService, Transactions, Goals, users, Ai, dates);

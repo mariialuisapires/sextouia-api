@@ -13,6 +13,7 @@ public class GoalService(
     ITransactionRepository transactions,
     ICategoryRepository categories,
     BudgetService budgetService,
+    IUnitOfWork unitOfWork,
     IDateProvider dates)
 {
     private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
@@ -52,65 +53,77 @@ public class GoalService(
 
     public async Task<GoalDto> UpdateAsync(Guid userId, Guid id, GoalRequest request, CancellationToken cancellationToken = default)
     {
-        var goal = await FindAsync(userId, id, cancellationToken);
-        if (goal.Status == GoalStatus.Cancelled)
-            throw new BusinessRuleException("Esta meta foi cancelada e não pode ser editada.");
-
-        ValidateDeadline(request.Deadline, previous: goal.Deadline);
-        ApplyDetails(goal, request);
-
-        try
+        // Linha da meta bloqueada: uma troca de alvo simultânea a um aporte não apaga o aporte.
+        return await unitOfWork.InTransactionAsync(async ct =>
         {
-            goal.ChangeTarget(request.TargetAmount, dates.UtcNow);
-        }
-        catch (ArgumentOutOfRangeException)
-        {
-            throw new BusinessRuleException(
-                $"O valor alvo não pode ser menor do que o já guardado ({Money(goal.CurrentAmount)}).");
-        }
+            var goal = await FindForUpdateAsync(userId, id, ct);
+            if (goal.Status == GoalStatus.Cancelled)
+                throw new BusinessRuleException("Esta meta foi cancelada e não pode ser editada.");
 
-        await goals.SaveChangesAsync(cancellationToken);
-        return GoalDto.From(goal, dates.Today);
+            ValidateDeadline(request.Deadline, previous: goal.Deadline);
+            ApplyDetails(goal, request);
+
+            try
+            {
+                goal.ChangeTarget(request.TargetAmount, dates.UtcNow);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                throw new BusinessRuleException(
+                    $"O valor alvo não pode ser menor do que o já guardado ({Money(goal.CurrentAmount)}).");
+            }
+
+            await goals.SaveChangesAsync(ct);
+            return GoalDto.From(goal, dates.Today);
+        }, cancellationToken);
     }
 
     public async Task<GoalDto> DepositAsync(Guid userId, Guid id, DepositRequest request, CancellationToken cancellationToken = default)
     {
-        var goal = await FindAsync(userId, id, cancellationToken);
-
-        if (goal.Status != GoalStatus.Active)
-            throw new BusinessRuleException(goal.Status == GoalStatus.Completed
-                ? "Esta meta já foi concluída. 🎉"
-                : "Esta meta foi cancelada.");
         if (request.Amount <= 0)
             throw new BusinessRuleException("O aporte deve ser maior que zero.");
-        if (request.Amount > goal.Remaining)
-            throw new BusinessRuleException(
-                $"Faltam só {Money(goal.Remaining)} para concluir a meta. Informe um aporte de até esse valor.");
 
-        // 1) Orçamento da semana atual. Pode criar (e salvar) o orçamento, por isso vem antes de mexer na meta.
+        // 1) Orçamento da semana atual e categoria, antes da transação: criar o orçamento pode esbarrar
+        //    na UNIQUE (user_id, week_start) quando duas requisições chegam juntas, e esse erro abortaria
+        //    a transação inteira. Fora dela, o repositório trata e relê o orçamento.
         var budget = await budgetService.GetOrCreateForDateAsync(userId, dates.Today, cancellationToken);
         var category = await categories.GetDefaultByNameAsync(DepositCategoryName, cancellationToken);
 
-        // 2) O aporte sai do dinheiro da semana: vira uma despesa ligada à meta (o trigger desconta do saldo).
-        //    Meta e despesa usam o mesmo DbContext, então o SaveChanges do AddAsync grava as duas juntas
-        //    numa única transação do banco: ou salva tudo, ou nada.
-        goal.Deposit(request.Amount, dates.UtcNow);
-        await transactions.AddAsync(new Transaction
+        // 2) Linha da meta bloqueada (SELECT ... FOR UPDATE) até o commit: dois aportes ao mesmo tempo
+        //    na mesma meta são feitos um depois do outro, e o segundo já vê o valor somado pelo primeiro.
+        //    Assim a validação "aporte <= o que falta" também vale para aportes simultâneos.
+        return await unitOfWork.InTransactionAsync(async ct =>
         {
-            Id = Guid.NewGuid(),
-            UserId = userId,
-            GoalId = goal.Id,
-            WeeklyBudgetId = budget.Id,
-            CategoryId = category?.Id,
-            IsCategorized = category is not null,
-            Description = $"Aporte na meta: {goal.Title}",
-            Amount = request.Amount,
-            Date = dates.Today,
-            Type = TransactionType.Expense,
-            Source = TransactionSource.Manual,
-        }, cancellationToken);
+            var goal = await FindForUpdateAsync(userId, id, ct);
 
-        return GoalDto.From(goal, dates.Today);
+            if (goal.Status != GoalStatus.Active)
+                throw new BusinessRuleException(goal.Status == GoalStatus.Completed
+                    ? "Esta meta já foi concluída. 🎉"
+                    : "Esta meta foi cancelada.");
+            if (request.Amount > goal.Remaining)
+                throw new BusinessRuleException(
+                    $"Faltam só {Money(goal.Remaining)} para concluir a meta. Informe um aporte de até esse valor.");
+
+            // 3) O aporte sai do dinheiro da semana: vira uma despesa ligada à meta (o trigger desconta do saldo).
+            //    O SaveChanges do AddAsync grava meta e despesa dentro da mesma transação: ou tudo, ou nada.
+            goal.Deposit(request.Amount, dates.UtcNow);
+            await transactions.AddAsync(new Transaction
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                GoalId = goal.Id,
+                WeeklyBudgetId = budget.Id,
+                CategoryId = category?.Id,
+                IsCategorized = category is not null,
+                Description = $"Aporte na meta: {goal.Title}",
+                Amount = request.Amount,
+                Date = dates.Today,
+                Type = TransactionType.Expense,
+                Source = TransactionSource.Manual,
+            }, ct);
+
+            return GoalDto.From(goal, dates.Today);
+        }, cancellationToken);
     }
 
     /// <param name="keepTransactions">
@@ -119,13 +132,24 @@ public class GoalService(
     /// </param>
     public async Task DeleteAsync(Guid userId, Guid id, bool keepTransactions, CancellationToken cancellationToken = default)
     {
-        var goal = await FindAsync(userId, id, cancellationToken);
-        await goals.DeleteAsync(goal, removeDeposits: !keepTransactions, cancellationToken);
+        // Bloqueada: um aporte que chegue durante a exclusão espera e depois recebe "Meta não encontrada".
+        await unitOfWork.InTransactionAsync(async ct =>
+        {
+            var goal = await FindForUpdateAsync(userId, id, ct);
+            await goals.DeleteAsync(goal, removeDeposits: !keepTransactions, ct);
+            return true;
+        }, cancellationToken);
     }
 
     private async Task<Goal> FindAsync(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         return await goals.GetAsync(userId, id, cancellationToken)
+            ?? throw new NotFoundException("Meta não encontrada.");
+    }
+
+    private async Task<Goal> FindForUpdateAsync(Guid userId, Guid id, CancellationToken cancellationToken)
+    {
+        return await goals.GetForUpdateAsync(userId, id, cancellationToken)
             ?? throw new NotFoundException("Meta não encontrada.");
     }
 

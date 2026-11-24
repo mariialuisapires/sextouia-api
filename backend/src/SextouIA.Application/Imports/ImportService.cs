@@ -9,13 +9,20 @@ using SextouIA.Domain.Enums;
 
 namespace SextouIA.Application.Imports;
 
+/// <param name="Skipped">
+/// Linhas descartadas por data ou valor ilegível, ou valor zerado. Diferente de Duplicates e SkippedFuture,
+/// que são descartes esperados: estas podem ser gastos de verdade que ficaram fora do saldo.
+/// </param>
+/// <param name="SkippedLines">Até <see cref="ImportService.MaxSkippedLines"/> exemplos, na ordem do arquivo.</param>
 public record ImportResult(
     TransactionSource Format,
     int Imported,
     int Duplicates,
     int SkippedFuture,
     DateOnly? From,
-    DateOnly? To);
+    DateOnly? To,
+    int Skipped,
+    IReadOnlyList<SkippedLine> SkippedLines);
 
 /// <summary>
 /// Importa extrato OFX ou CSV. As transações entram sem categoria (is_categorized = false);
@@ -29,6 +36,7 @@ public class ImportService(
 {
     public const int MaxFileBytes = 2 * 1024 * 1024;
     public const int MaxTransactions = 2000;
+    public const int MaxSkippedLines = 20;
 
     /// <param name="creditCard">
     /// CSV de fatura de cartão: as compras vêm com valor positivo, então os sinais são invertidos.
@@ -43,7 +51,8 @@ public class ImportService(
         var parser = parsers.FirstOrDefault(p => p.CanParse(fileName, content))
             ?? throw new BusinessRuleException("Formato não reconhecido. Envie um extrato OFX ou CSV.");
 
-        var parsed = parser.Parse(content);
+        var statement = parser.Parse(content);
+        var parsed = statement.Transactions;
         if (parsed.Count == 0) throw new BusinessRuleException("Não encontrei transações neste arquivo.");
         if (parsed.Count > MaxTransactions)
             throw new BusinessRuleException($"O arquivo tem mais de {MaxTransactions} transações. Exporte um período menor.");
@@ -51,11 +60,15 @@ public class ImportService(
         var invert = creditCard && parser.Format == TransactionSource.Csv;
         var today = dates.Today;
 
-        var valid = parsed.Where(p => p.Amount != 0).ToList();
-        var future = valid.Count(p => p.Date > today);
-        valid = valid.Where(p => p.Date <= today).ToList();
+        // Linhas descartadas pelo leitor (data/valor ilegível ou valor zerado): a pessoa é avisada,
+        // porque podem ser gastos de verdade que ficariam fora do saldo.
+        var skipped = statement.Skipped;
+        var skippedLines = skipped.Take(MaxSkippedLines).ToList();
+
+        var future = parsed.Count(p => p.Date > today);
+        var valid = parsed.Where(p => p.Date <= today).ToList();
         if (valid.Count == 0)
-            return new ImportResult(parser.Format, 0, 0, future, null, null);
+            return new ImportResult(parser.Format, 0, 0, future, null, null, skipped.Count, skippedLines);
 
         var from = valid.Min(p => p.Date);
         var to = valid.Max(p => p.Date);
@@ -110,7 +123,7 @@ public class ImportService(
         if (toAdd.Count > 0)
             await transactions.AddRangeAsync(toAdd, cancellationToken); // um SaveChanges; o trigger atualiza cada semana
 
-        return new ImportResult(parser.Format, toAdd.Count, duplicates, future, from, to);
+        return new ImportResult(parser.Format, toAdd.Count, duplicates, future, from, to, skipped.Count, skippedLines);
     }
 
     private static string CleanDescription(string raw)

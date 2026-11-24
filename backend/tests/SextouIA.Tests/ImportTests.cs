@@ -1,5 +1,6 @@
 using System.Text;
 using SextouIA.Application.Common;
+using SextouIA.Application.Imports;
 using SextouIA.Domain.Entities;
 using SextouIA.Domain.Enums;
 using SextouIA.Infrastructure.Categorization;
@@ -84,7 +85,7 @@ public class OfxParserTests
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         var bytes = Encoding.GetEncoding(1252).GetBytes(ContaSgml);
 
-        var result = _parser.Parse(bytes);
+        var result = _parser.Parse(bytes).Transactions;
 
         Assert.Equal(3, result.Count);
         Assert.Equal(new DateOnly(2026, 11, 3), result[0].Date);
@@ -100,7 +101,7 @@ public class OfxParserTests
     {
         const string xml = """<?xml version="1.0" encoding="UTF-8"?><OFX><CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><BANKTRANLIST><STMTTRN><TRNTYPE>DEBIT</TRNTYPE><DTPOSTED>20261108000000</DTPOSTED><TRNAMT>-39.90</TRNAMT><FITID>a</FITID><MEMO>Netflix.com &amp; Co</MEMO></STMTTRN></BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>""";
 
-        var result = _parser.Parse(Encoding.UTF8.GetBytes(xml));
+        var result = _parser.Parse(Encoding.UTF8.GetBytes(xml)).Transactions;
 
         var t = Assert.Single(result);
         Assert.Equal(-39.90m, t.Amount);
@@ -120,6 +121,25 @@ public class OfxParserTests
     {
         Assert.Throws<BusinessRuleException>(() => _parser.Parse(Encoding.ASCII.GetBytes("<OFX></OFX>")));
     }
+
+    [Fact]
+    public void Parse_LancamentoComValorInvalido_EhInformado()
+    {
+        const string ofx = """
+            <OFX><BANKTRANLIST>
+            <STMTTRN><DTPOSTED>20261103<TRNAMT>-10.00<MEMO>PADARIA
+            <STMTTRN><DTPOSTED>20261104<TRNAMT>abc<MEMO>MERCADO
+            <STMTTRN><DTPOSTED>20261105<TRNAMT>0.00<MEMO>TARIFA ESTORNADA
+            </BANKTRANLIST></OFX>
+            """;
+
+        var result = _parser.Parse(Encoding.UTF8.GetBytes(ofx));
+
+        Assert.Equal("PADARIA", Assert.Single(result.Transactions).Description);
+        Assert.Equal(2, result.Skipped.Count);
+        Assert.Equal(new SkippedLine(2, "valor inválido ('abc')", "MERCADO"), result.Skipped[0]);
+        Assert.Equal(new SkippedLine(3, "valor zerado", "TARIFA ESTORNADA"), result.Skipped[1]);
+    }
 }
 
 public class CsvStatementParserTests
@@ -136,7 +156,7 @@ public class CsvStatementParserTests
             05/11/2026,1500.00,abc-2,"Transferência recebida - EMPRESA X, LTDA"
             """;
 
-        var result = _parser.Parse(Utf8(csv));
+        var result = _parser.Parse(Utf8(csv)).Transactions;
 
         Assert.Equal(2, result.Count);
         Assert.Equal(-45.90m, result[0].Amount);
@@ -157,7 +177,7 @@ public class CsvStatementParserTests
             06/11/2026;Pix recebido;Fulano;250,00;350,00
             """;
 
-        var result = _parser.Parse(Utf8(csv));
+        var result = _parser.Parse(Utf8(csv)).Transactions;
 
         Assert.Equal(2, result.Count);
         Assert.Equal(new DateOnly(2026, 11, 4), result[0].Date);
@@ -174,7 +194,7 @@ public class CsvStatementParserTests
             2026-11-02,transporte,Uber *Trip,23.45
             """;
 
-        var t = Assert.Single(_parser.Parse(Utf8(csv)));
+        var t = Assert.Single(_parser.Parse(Utf8(csv)).Transactions);
 
         Assert.Equal(new DateOnly(2026, 11, 2), t.Date);
         Assert.Equal(23.45m, t.Amount); // positivo: o ImportService inverte quando é fatura de cartão
@@ -190,7 +210,7 @@ public class CsvStatementParserTests
             02/11/2026;SALARIO;;2.000,00
             """;
 
-        var result = _parser.Parse(Utf8(csv));
+        var result = _parser.Parse(Utf8(csv)).Transactions;
 
         Assert.Equal(-32.90m, result[0].Amount);
         Assert.Equal(2000m, result[1].Amount);
@@ -200,6 +220,86 @@ public class CsvStatementParserTests
     public void Parse_SemColunasReconhecidas_LancaBusinessRule()
     {
         Assert.Throws<BusinessRuleException>(() => _parser.Parse(Utf8("nome,idade\nMaria,25")));
+    }
+
+    [Fact]
+    public void Parse_LinhaComValorInvalido_EhInformadaComLinhaEMotivo()
+    {
+        // Caso do revisor: uma linha válida e outra com valor inválido.
+        const string csv = """
+            Data,Valor,Descrição
+            03/11/2026,-45.90,IFOOD
+            04/11/2026,12.3x,PADARIA PAO QUENTE
+            """;
+
+        var result = _parser.Parse(Utf8(csv));
+
+        Assert.Single(result.Transactions);
+        var skipped = Assert.Single(result.Skipped);
+        Assert.Equal(3, skipped.Position); // linha 3 do arquivo (1 = cabeçalho)
+        Assert.Equal("valor inválido ('12.3x')", skipped.Reason);
+        Assert.Contains("PADARIA PAO QUENTE", skipped.Preview);
+    }
+
+    [Fact]
+    public void Parse_NumeroDaLinhaContaCabecalhoDoBancoELinhasEmBranco()
+    {
+        const string csv = """
+            Extrato Conta Corrente
+            Conta ;12345-6
+
+            Data Lançamento;Histórico;Descrição;Valor;Saldo
+            04/11/2026;Compra no débito;ZAFFARI;-10,00;90,00
+
+            32/11/2026;Compra no débito;RENNER;-64,20;25,80
+            ;Saldo do dia;;;25,80
+            """;
+
+        var result = _parser.Parse(Utf8(csv));
+
+        Assert.Single(result.Transactions);
+        Assert.Collection(result.Skipped,
+            l => { Assert.Equal(7, l.Position); Assert.Equal("data inválida ('32/11/2026')", l.Reason); },
+            l => { Assert.Equal(8, l.Position); Assert.Equal("sem data", l.Reason); });
+    }
+
+    [Fact]
+    public void Parse_DebitoECreditoVaziosOuZerados_SaoInformados()
+    {
+        const string csv = """
+            Data;Lançamento;Débito;Crédito
+            01/11/2026;PANVEL FARMACIAS;32,90;
+            02/11/2026;LANCAMENTO SEM VALOR;;
+            03/11/2026;ESTORNO;0,00;
+            """;
+
+        var result = _parser.Parse(Utf8(csv));
+
+        Assert.Single(result.Transactions);
+        Assert.Collection(result.Skipped,
+            l => { Assert.Equal(3, l.Position); Assert.Equal("sem valor", l.Reason); },
+            l => { Assert.Equal(4, l.Position); Assert.Equal("valor zerado", l.Reason); });
+    }
+
+    [Fact]
+    public void Parse_NenhumaLinhaLegivel_ExplicaOPrimeiroMotivo()
+    {
+        var ex = Assert.Throws<BusinessRuleException>(() =>
+            _parser.Parse(Utf8("Data,Valor,Descrição\n03/11/2026,abc,IFOOD")));
+
+        Assert.Contains("linha 2: valor inválido ('abc')", ex.Message);
+    }
+
+    [Fact]
+    public void Parse_CsvDeExemploDoInter_NaoTemLinhaIgnorada()
+    {
+        // Sem falso alarme: as linhas de dados da conta antes do cabeçalho não contam como ignoradas.
+        var path = Path.Combine(AppContext.BaseDirectory, "../../../../../../docs/exemplos/extrato_exemplo_inter.csv");
+
+        var result = _parser.Parse(File.ReadAllBytes(path));
+
+        Assert.Equal(4, result.Transactions.Count);
+        Assert.Empty(result.Skipped);
     }
 }
 
@@ -324,6 +424,34 @@ public class ImportServiceTests
 
         Assert.Equal(TransactionType.Expense, _app.Transactions.Items.Single(t => t.Description == "Uber *Trip").Type);
         Assert.Equal(TransactionType.Income, _app.Transactions.Items.Single(t => t.Description == "Pagamento recebido").Type);
+    }
+
+    [Fact]
+    public async Task Import_LinhaInvalida_VoltaNoResultadoComMotivo()
+    {
+        var result = await _app.ImportService.ImportAsync(Maria, "a.csv", Csv("""
+            03/11/2026,-45.90,IFOOD
+            04/11/2026,12.3x,PADARIA
+            """), false);
+
+        Assert.Equal(1, result.Imported);
+        Assert.Equal(1, result.Skipped);
+        var linha = Assert.Single(result.SkippedLines);
+        Assert.Equal(3, linha.Position);
+        Assert.StartsWith("valor inválido", linha.Reason);
+        Assert.Single(_app.Transactions.Items);
+    }
+
+    [Fact]
+    public async Task Import_MuitasLinhasInvalidas_TotalCompletoEAte20Exemplos()
+    {
+        var body = "03/11/2026,-45.90,IFOOD\n" + string.Concat(Enumerable.Range(1, 25).Select(i => $"04/11/2026,x{i},LINHA {i}\n"));
+
+        var result = await _app.ImportService.ImportAsync(Maria, "a.csv", Csv(body), false);
+
+        Assert.Equal(1, result.Imported);
+        Assert.Equal(25, result.Skipped);
+        Assert.Equal(ImportService.MaxSkippedLines, result.SkippedLines.Count);
     }
 
     [Fact]

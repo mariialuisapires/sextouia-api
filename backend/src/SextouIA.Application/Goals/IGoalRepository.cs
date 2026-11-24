@@ -8,6 +8,14 @@ public interface IGoalRepository
     /// <summary>Meta do usuário, pronta para ser alterada e salva.</summary>
     Task<Goal?> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Meta do usuário com a linha bloqueada (SELECT ... FOR UPDATE) até o fim da transação: outra requisição
+    /// que queira alterar a mesma meta espera e depois lê o valor já atualizado. Use só dentro de
+    /// <see cref="Common.IUnitOfWork.InTransactionAsync{T}"/>, e sem ter carregado a meta antes no mesmo contexto
+    /// (o EF devolveria a instância antiga, sem os valores novos do banco).
+    /// </summary>
+    Task<Goal?> GetForUpdateAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Goal>> ListAsync(Guid userId, GoalStatus? status, CancellationToken cancellationToken = default);
 
     Task AddAsync(Goal goal, CancellationToken cancellationToken = default);

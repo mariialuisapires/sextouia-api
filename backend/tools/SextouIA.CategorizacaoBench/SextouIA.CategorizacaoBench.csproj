@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ferramenta da defesa: gera o extrato fictício (OFX) a partir de docs/exemplos/demo/gabarito.csv
+    e compara a categorização por regras, pela IA e pelas duas juntas (como o app faz).
+    A chave da IA vem do user-secrets da API (mesmo UserSecretsId); nada de segredo neste projeto.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SextouIA.Infrastructure\SextouIA.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.4" />
+  </ItemGroup>
+
+</Project>

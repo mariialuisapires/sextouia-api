@@ -11,6 +11,11 @@ public class GoalRepository(AppDbContext db) : IGoalRepository
     public Task<Goal?> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) =>
         db.Goals.FirstOrDefaultAsync(g => g.Id == id && g.UserId == userId, cancellationToken);
 
+    public Task<Goal?> GetForUpdateAsync(Guid userId, Guid id, CancellationToken cancellationToken = default) =>
+        db.Goals
+            .FromSql($"SELECT * FROM goals WHERE id = {id} AND user_id = {userId} FOR UPDATE")
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Goal>> ListAsync(Guid userId, GoalStatus? status, CancellationToken cancellationToken = default)
     {
         var query = db.Goals.AsNoTracking().Where(g => g.UserId == userId);

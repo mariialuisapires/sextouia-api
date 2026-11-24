@@ -83,9 +83,12 @@ As descrições das transações (que podem conter nomes de pessoas, em PIX) sã
 
 ```bash
 cd backend
-dotnet test                                   # 131 testes xUnit
+dotnet test                                   # tudo: 139 unitários + 3 de integração (precisa do Docker aberto)
+dotnet test tests/SextouIA.Tests              # só os unitários, sem Docker
 dotnet test --collect:"XPlat Code Coverage"   # com cobertura
 ```
+
+Os testes de integração (`tests/SextouIA.IntegrationTests`) sobem um PostgreSQL 16 descartável com Testcontainers, rodam o `database/01_sextouia_database.sql` (com os triggers) e disparam aportes simultâneos na mesma meta. Eles conferem que o valor guardado na meta bate com a soma das despesas de aporte e com o gasto da semana. Sem o bloqueio da linha da meta (`SELECT ... FOR UPDATE` em `GoalRepository.GetForUpdateAsync`), 10 aportes simultâneos de R$ 5 descontavam R$ 50 da semana, mas a meta ficava com R$ 15.
 
 Cobertura de linhas: Domain ~93%, Application ~92%. Entre os testes: semana de segunda a domingo (`WeekTests`), categorizador (`RuleBasedCategorizerTests`, `AiCategorizerTests`), conclusão de metas (`GoalTests`), leitores OFX/CSV, importação sem duplicar, sugestões e regras das conquistas. A Infrastructure tem cobertura menor porque os repositórios foram testados contra o PostgreSQL real e o `LLMService` chama a API da Anthropic.
 
@@ -121,4 +124,6 @@ No `.env` do [sextouia-app](https://github.com/mariialuisapires/sextouia-app): `
 
 - [`docs/prototipo_sextouia.html`](docs/prototipo_sextouia.html): protótipo das telas (referência visual).
 - [`docs/questionario_usabilidade.md`](docs/questionario_usabilidade.md): roteiro de tarefas e questionário (SUS) para o teste com usuários.
+- [`docs/demo/roteiro_defesa.md`](docs/demo/roteiro_defesa.md): roteiro da demonstração na defesa (importação, revisão das categorias, aporte).
+- [`docs/demo/comparacao_ia_regras.md`](docs/demo/comparacao_ia_regras.md): comparação da categorização por regras × IA no extrato fictício `docs/exemplos/demo/extrato_demo.ofx` (gerada por `backend/tools/SextouIA.CategorizacaoBench`).
 - [`CLAUDE.md`](CLAUDE.md): regras do projeto, endpoints e decisões de implementação.

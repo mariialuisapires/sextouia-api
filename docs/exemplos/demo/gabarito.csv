@@ -1,0 +1,44 @@
+# Extrato FICTÍCIO para a demonstração da defesa e para a comparação IA × regras.
+# Nenhum dado real: nomes, valores e estabelecimentos foram inventados.
+# semana: 0 = semana atual, -1 = semana passada, -2 = retrasada. dia: 1 = segunda ... 7 = domingo.
+# Lançamentos da semana atual com dia ainda no futuro vão para a data de hoje (o app ignora datas futuras).
+# categoria_esperada: julgamento da autora, entre as 13 categorias padrão. Sem categoria própria
+# (eletrônicos, cuidados pessoais, tarifas, PIX para pessoas), o esperado é "Outros".
+descricao;valor;semana;dia;categoria_esperada
+BOLSA ESTAGIO CIEE;450.00;-2;1;Salário
+PIX ENVIADO - IMOBILIARIA LITORAL;-250.00;-2;1;Moradia
+ZAFFARI TORRES;-86.40;-2;2;Alimentação
+UBER *TRIP;-14.90;-2;2;Transporte
+NETFLIX.COM;-39.90;-2;3;Assinaturas
+MERCADOLIVRE*FONEBLUETOOTH;-79.90;-2;4;Outros
+CINE TORRES SHOPPING;-28.00;-2;5;Lazer
+CEEE EQUATORIAL;-48.70;-2;5;Moradia
+PIX RECEBIDO - CLIENTE LOGO FREELA;300.00;-2;6;Freelance
+LANCHERIA DO GORDO;-22.00;-2;6;Alimentação
+IFOOD *SUSHI DA PRAIA;-54.90;-1;1;Alimentação
+VET CLINICA AMIGO FIEL;-95.00;-1;2;Pets
+ULBRA MENSALIDADE;-159.00;-1;2;Educação
+SPOTIFY;-21.90;-1;3;Assinaturas
+MP*BARDOZE;-36.00;-1;3;Alimentação
+POSTO BR TORRES;-50.00;-1;4;Transporte
+PIX ENVIADO - MARIA EDUARDA S;-25.00;-1;4;Outros
+PAYPAL *STEAMGAMES;-37.99;-1;5;Lazer
+RENDIMENTO POUPANCA;3.12;-1;5;Investimentos
+RAIA DROGASIL;-31.50;-1;6;Saúde
+TARIFA PACOTE SERVICOS;-19.90;-1;6;Outros
+SHOPEE*LOJADAMODA;-59.90;-1;7;Vestuário
+PADARIA PAO QUENTE;-12.50;0;1;Alimentação
+99 FOOD *ACAI DO PORTO;-24.90;0;1;Alimentação
+PIX ENVIADO - DIARISTA ROSA;-80.00;0;2;Moradia
+PG *ACADEMIA FORMA FIT;-89.90;0;2;Saúde
+VIVO FIBRA;-99.90;0;3;Moradia
+BUSER VIAGEM POA;-45.00;0;3;Transporte
+AMAZON MKTPLACE PMTS;-49.90;0;4;Outros
+COBASI TORRES;-42.00;0;4;Pets
+IOF COMPRA INTERNACIONAL;-2.35;0;5;Outros
+APPLE.COM/BILL;-9.90;0;5;Assinaturas
+PIX RECEBIDO - JOAO PEDRO S;40.00;0;6;Outros
+TABACARIA CENTRAL;-18.00;0;6;Outros
+BARBEARIA DO TIAO;-35.00;0;6;Outros
+SUPERMERCADO ITALO;-73.20;0;7;Alimentação
+ESTACIONAMENTO SHOPPING;-8.00;0;7;Transporte

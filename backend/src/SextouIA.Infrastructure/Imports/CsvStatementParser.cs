@@ -1,3 +1,4 @@
+using System.Text;
 using CsvHelper;
 using SextouIA.Application.Common;
 using SextouIA.Application.Imports;
@@ -21,7 +22,7 @@ public class CsvStatementParser : IStatementParser
     private static readonly string[] DescriptionKeys =
         ["historico", "descricao", "title", "titulo", "estabelecimento", "memo", "detalhe", "lancamento", "description"];
 
-    public IReadOnlyList<ParsedTransaction> Parse(byte[] content)
+    public ParsedStatement Parse(byte[] content)
     {
         var lines = StatementText.Decode(content).Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
 
@@ -34,14 +35,15 @@ public class CsvStatementParser : IStatementParser
             if (map is null) continue;
 
             var body = string.Join('\n', lines.Skip(i));
-            return ReadRows(body, delimiter, map);
+            return ReadRows(body, headerLine: i + 1, delimiter, map);
         }
 
         throw new BusinessRuleException(
             "Não reconheci as colunas do CSV. Ele precisa ter colunas de data, descrição e valor (ou débito/crédito).");
     }
 
-    private static List<ParsedTransaction> ReadRows(string body, string delimiter, ColumnMap map)
+    /// <param name="headerLine">Linha do arquivo (1 = primeira) onde está o cabeçalho.</param>
+    private static ParsedStatement ReadRows(string body, int headerLine, string delimiter, ColumnMap map)
     {
         // CsvHelper 34: padrões já aceitam linhas com nº diferente de colunas, campo faltando (vazio)
         // e aspas mal fechadas (recupera), o que é comum em extratos exportados por bancos.
@@ -50,30 +52,67 @@ public class CsvStatementParser : IStatementParser
             Separator = delimiter[0],
             HasHeader = true,
             TrimWhitespace = true,
+            TrackLineNumbers = true, // para dizer à pessoa em que linha do arquivo está o problema
         };
 
         // Com ";" os valores costumam vir no formato brasileiro (1.234,56).
         var commaIsDecimal = delimiter != ",";
         var result = new List<ParsedTransaction>();
+        var skipped = new List<SkippedLine>();
 
         using var csv = CsvReader.Create(new StringReader(body), options);
         while (csv.Read())
         {
             string Field(int index) => index < csv.FieldCount ? csv.GetString(index) : "";
 
-            // Linhas de saldo/rodapé não têm data válida: são ignoradas.
-            if (!StatementText.TryParseDate(Field(map.Date), out var date)) continue;
+            // Linha em branco (ou só com separadores) não é lançamento: ignora em silêncio.
+            var hasContent = false;
+            for (var c = 0; c < csv.FieldCount && !hasContent; c++)
+                hasContent = !string.IsNullOrWhiteSpace(csv.GetString(c));
+            if (!hasContent) continue;
+
+            var line = headerLine - 1 + (int)csv.LineNumber; // o corpo começa na linha do cabeçalho
+            void Skip(string reason) =>
+                skipped.Add(new SkippedLine(line, reason, SkippedLine.Cut(Encoding.UTF8.GetString(csv.RawRecord))));
+
+            // Linhas de saldo/rodapé costumam vir sem data: também são avisadas, porque podem ser um gasto mal exportado.
+            var rawDate = Field(map.Date).Trim();
+            if (!StatementText.TryParseDate(rawDate, out var date))
+            {
+                Skip(rawDate.Length == 0 ? "sem data" : $"data inválida ('{rawDate}')");
+                continue;
+            }
 
             decimal amount;
             if (map.Amount is { } amountCol)
             {
-                if (!StatementText.TryParseAmount(Field(amountCol), commaIsDecimal, out amount)) continue;
+                var rawAmount = Field(amountCol).Trim();
+                if (!StatementText.TryParseAmount(rawAmount, commaIsDecimal, out amount))
+                {
+                    Skip(rawAmount.Length == 0 ? "sem valor" : $"valor inválido ('{rawAmount}')");
+                    continue;
+                }
             }
             else
             {
-                StatementText.TryParseAmount(Field(map.Credit!.Value), commaIsDecimal, out var credit);
-                StatementText.TryParseAmount(Field(map.Debit!.Value), commaIsDecimal, out var debit);
+                var rawCredit = Field(map.Credit!.Value).Trim();
+                var rawDebit = Field(map.Debit!.Value).Trim();
+                var hasCredit = StatementText.TryParseAmount(rawCredit, commaIsDecimal, out var credit);
+                var hasDebit = StatementText.TryParseAmount(rawDebit, commaIsDecimal, out var debit);
+                if (!hasCredit && !hasDebit)
+                {
+                    var raw = rawDebit.Length > 0 ? rawDebit : rawCredit;
+                    Skip(raw.Length == 0 ? "sem valor" : $"valor inválido ('{raw}')");
+                    continue;
+                }
                 amount = Math.Abs(credit) - Math.Abs(debit);
+            }
+
+            // Valor zero não muda o saldo; costuma ser linha de saldo ou valor exportado errado.
+            if (amount == 0)
+            {
+                Skip("valor zerado");
+                continue;
             }
 
             var description = string.Join(" - ", map.Descriptions
@@ -85,8 +124,13 @@ public class CsvStatementParser : IStatementParser
         }
 
         if (result.Count == 0)
-            throw new BusinessRuleException("O CSV tem as colunas certas, mas não consegui ler nenhuma linha (confira datas e valores).");
-        return result;
+        {
+            var first = skipped.FirstOrDefault();
+            throw new BusinessRuleException(first is null
+                ? "O CSV tem as colunas certas, mas não tem nenhuma linha de lançamento."
+                : $"O CSV tem as colunas certas, mas não consegui ler nenhuma linha (linha {first.Position}: {first.Reason}).");
+        }
+        return new ParsedStatement(result, skipped);
     }
 
     private static string DetectDelimiter(string line)

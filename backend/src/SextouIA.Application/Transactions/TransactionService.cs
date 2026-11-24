@@ -17,6 +17,7 @@ public class TransactionService(
     ICategoryRepository categories,
     IGoalRepository goals,
     BudgetService budgetService,
+    IUnitOfWork unitOfWork,
     IDateProvider dates)
 {
     public async Task<IReadOnlyList<TransactionDto>> ListAsync(Guid userId, TransactionFilter filter, CancellationToken cancellationToken = default)
@@ -72,15 +73,24 @@ public class TransactionService(
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var transaction = await FindAsync(userId, id, cancellationToken);
-
-        // Excluir a despesa de um aporte desfaz o aporte na meta. O RemoveAsync salva meta e exclusão juntas.
-        if (transaction.GoalId is { } goalId)
+        if (transaction.GoalId is not { } goalId)
         {
-            var goal = await goals.GetAsync(userId, goalId, cancellationToken);
-            goal?.RevertDeposit(transaction.Amount);
+            await transactions.RemoveAsync(transaction, cancellationToken);
+            return;
         }
 
-        await transactions.RemoveAsync(transaction, cancellationToken);
+        // Excluir a despesa de um aporte desfaz o aporte na meta. A meta fica bloqueada (como no aporte),
+        // e a despesa é relida depois do bloqueio: se outra requisição já a excluiu, o aporte não é desfeito duas vezes.
+        await unitOfWork.InTransactionAsync(async ct =>
+        {
+            var goal = await goals.GetForUpdateAsync(userId, goalId, ct);
+            if (await transactions.GetForUpdateAsync(userId, id, ct) is null)
+                throw new NotFoundException("Transação não encontrada.");
+
+            goal?.RevertDeposit(transaction.Amount);
+            await transactions.RemoveAsync(transaction, ct); // salva meta e exclusão juntas
+            return true;
+        }, cancellationToken);
     }
 
     private async Task<Transaction> FindAsync(Guid userId, Guid id, CancellationToken cancellationToken)

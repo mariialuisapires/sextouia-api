@@ -39,7 +39,9 @@ sextouia/                            (repo sextouia-api)
 │   │   ├── SextouIA.Application/     interfaces, casos de uso, DTOs
 │   │   ├── SextouIA.Infrastructure/  EF Core, repositórios, BCrypt, JWT, LLM, parsers OFX/CSV
 │   │   └── SextouIA.API/             controllers, DI, autenticação, Program.cs
-│   └── tests/SextouIA.Tests/         xUnit
+│   ├── tests/SextouIA.Tests/         xUnit (unitários, sem banco)
+│   ├── tests/SextouIA.IntegrationTests/  xUnit + Testcontainers (PostgreSQL real; precisa do Docker)
+│   └── tools/SextouIA.CategorizacaoBench/  defesa: gera o extrato fictício e compara IA × regras
 
 sextouia-app/                        (repo sextouia-app) app Expo
 └── src/app/                          telas (Expo Router, padrão do Expo SDK 58)
@@ -78,7 +80,7 @@ Regras do banco que o código precisa respeitar:
 
 - `weekly_budgets.total_spent` é mantido pelo trigger `fn_update_budget_spent` em INSERT, UPDATE (valor, tipo ou semana) e DELETE de despesas. Não some no código; releia o orçamento depois de salvar.
 - "Hoje" e a semana atual usam o fuso `App:TimeZone` (`America/Sao_Paulo`), não o do servidor.
-- Importação (`ImportService`): OFX 1.x/2.x e CSV com colunas reconhecidas pelo nome (Nubank, Inter, débito/crédito); texto em UTF-8 ou Windows-1252. Datas futuras são ignoradas e reimportar o mesmo arquivo não duplica (compara data, valor, tipo e descrição). `creditCard=true` inverte os sinais de CSV de fatura de cartão. Cada transação vai para o orçamento da semana da sua data.
+- Importação (`ImportService`): OFX 1.x/2.x e CSV com colunas reconhecidas pelo nome (Nubank, Inter, débito/crédito); texto em UTF-8 ou Windows-1252. Datas futuras são ignoradas e reimportar o mesmo arquivo não duplica (compara data, valor, tipo e descrição). Linhas com data ou valor ilegível, ou valor zerado, não entram, mas voltam em `ImportResult.Skipped`/`SkippedLines` (linha do CSV ou ordem do lançamento no OFX, motivo e trecho) para o app avisar. `creditCard=true` inverte os sinais de CSV de fatura de cartão. Cada transação vai para o orçamento da semana da sua data.
 - Categorização: `ICategorizer` = `AiCategorizer` (Claude com saída estruturada; aceita confiança ≥ 0,6 e só categorias da lista) e, para o resto ou se a IA falhar, `RuleBasedCategorizer` (palavras-chave, ordem importa: "uber eats" antes de "uber"; receitas só usam as regras de receita).
 - Sugestões: `SuggestionService` monta o `WeeklySnapshot` (aportes em metas ficam fora do gasto por categoria) e grava um lote em `ai_suggestions` (1 destaque `weekly_summary`/`alert`, 1 `insight`, 3 `tip`, mesmo `created_at`). Sem IA, `RuleBasedAdvice`. O feedback vale para o lote.
 - Toda falha da IA vira `AIUnavailableException` e cai nas regras; o app nunca quebra por causa da IA.
@@ -90,7 +92,7 @@ Regras do banco que o código precisa respeitar:
 - `categories.user_id NULL` = 13 categorias padrão do sistema; categorias com `user_id` são personalizadas.
 - `goals.current_amount <= target_amount`; ao atingir o alvo, `status = completed` e `completed_at` preenchido (regra em `Goal.Deposit`). Aporte maior do que o que falta é recusado.
 - `goals.emoji` (VARCHAR(16), padrão 🎯) guarda o emoji escolhido na tela Nova Meta.
-- Aporte em meta desconta da semana: `POST /api/goals/{id}/deposit` cria uma despesa (categoria Investimentos) com `transactions.goal_id` preenchido, no mesmo SaveChanges da meta. Essa despesa não pode ser editada; excluí-la desfaz o aporte (`Goal.RevertDeposit`).
+- Aporte em meta desconta da semana: `POST /api/goals/{id}/deposit` cria uma despesa (categoria Investimentos) com `transactions.goal_id` preenchido, no mesmo SaveChanges da meta. Essa despesa não pode ser editada; excluí-la desfaz o aporte (`Goal.RevertDeposit`). Aporte, troca de alvo, exclusão da meta e exclusão da despesa de aporte bloqueiam a linha da meta (`IGoalRepository.GetForUpdateAsync`, `SELECT ... FOR UPDATE` dentro de `IUnitOfWork.InTransactionAsync`); o orçamento da semana é obtido antes de abrir a transação. Testado com PostgreSQL real em `tests/SextouIA.IntegrationTests` (Testcontainers, precisa do Docker).
 - `ai_suggestions.confidence` entre 0 e 1.
 
 ## Backend
@@ -129,7 +131,7 @@ Endpoints (todos exceto auth exigem JWT):
 ## Mobile (repo `sextouia-app`, pasta `~/Downloads/sextouia-app`)
 
 - Criado com `npx create-expo-app@latest mobile` (depois separado em repositório próprio). Libs: `axios`, `@tanstack/react-query`, `expo-secure-store` (token), `expo-document-picker` (extratos).
-- Rodar o app: `cd ~/Downloads/sextouia-app && npm start` (não `npx expo start` direto). Os scripts usam `__UNSAFE_EXPO_HOME_DIRECTORY=$HOME/.expo-pessoal`, um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
+- Rodar o app: `cd ~/Downloads/sextouia-app && npm start` (não `npx expo start` direto). Os scripts chamam `scripts/expo.mjs`, que define `__UNSAFE_EXPO_HOME_DIRECTORY` como `<home>/.expo-pessoal` (funciona também no Windows), um perfil Expo separado da conta da empresa que está logada no `~/.expo` do Mac. Para logar a conta pessoal nesse perfil: `npm run expo:login`.
 - URL da API em `sextouia-app/.env`: `EXPO_PUBLIC_API_URL=http://<IP do Mac>:5080/api` (descobrir com `ipconfig getifaddr en0`; `localhost` não funciona no celular). Variáveis `EXPO_PUBLIC_` vão dentro do app: nunca coloque segredos nelas.
 - Telas (do protótipo): `src/app/(auth)/login.tsx`, `src/app/(auth)/cadastro.tsx`, `src/app/(tabs)/index.tsx` (Dashboard), `src/app/(tabs)/transacoes.tsx`, `src/app/(tabs)/metas.tsx`, `src/app/(tabs)/perfil.tsx`, `src/app/transacao/nova.tsx`, `src/app/meta/nova.tsx`, `src/app/meta/[id].tsx` (detalhe e aportes), `src/app/importar.tsx`, `src/app/categorizacao.tsx`, `src/app/sugestao.tsx`, `src/app/conquistas.tsx`, `src/app/renda.tsx`, `src/app/categorias.tsx`, `src/app/historico.tsx`.
 - Tab bar com 5 itens: Início, Transações, + (abre Nova Transação), Metas, Perfil.
@@ -147,4 +149,4 @@ Endpoints (todos exceto auth exigem JWT):
 8. **Entrega:** testes xUnit (semana segunda–domingo, categorizador, conclusão de metas); deploy no Render + Neon; questionário de usabilidade.
 
 Deploy: `render.yaml` (Blueprint) + `backend/Dockerfile` (instala `tzdata` para o fuso de Brasília). No Render, configurações viram variáveis com `__` (`ConnectionStrings__DefaultConnection` no formato Npgsql com `SSL Mode=Require`, `Jwt__Key` gerada pelo Render, `AI__ApiKey` só quando a IA for ligada); a API escuta a porta de `PORT` e expõe `/health`. No Neon, roda-se o mesmo script SQL (validado num banco vazio). Passo a passo no README.
-- IA: desligada por decisão da Maria até segunda ordem (sem `AI:ApiKey`); tudo funciona por regras.
+- IA: desligada no Render e no APK (sem `AI__ApiKey`); tudo lá funciona por regras. Decisão de 2026-11-24: ligada **só no Mac** (user-secrets `AI:ApiKey`) para a comparação IA × regras e a demo da defesa (`docs/demo/roteiro_defesa.md`); remover a chave depois da defesa.
