@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>body{margin:0}*::-webkit-scrollbar{display:none}input::placeholder,textarea::placeholder{color:var(--mut);opacity:.75}button,input,textarea{font-family:inherit}</style>
+</helmet>
+<div ref="{{ rootRef }}" style="width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;background:var(--bg,#0C0C0E);color:var(--ink,#F5F4EF);font-family:var(--fb);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased">
+<div style="height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 36px;font-weight:700;font-size:15px">
+<span>9:41</span>
+<span style="display:flex;gap:6px;align-items:center"><span style="display:flex;gap:2px;align-items:flex-end"><span style="width:3px;height:5px;border-radius:1px;background:currentColor"></span><span style="width:3px;height:7px;border-radius:1px;background:currentColor"></span><span style="width:3px;height:9px;border-radius:1px;background:currentColor"></span><span style="width:3px;height:11px;border-radius:1px;background:currentColor"></span></span><span style="width:24px;height:12px;border-radius:4px;border:1.5px solid currentColor;box-sizing:border-box;padding:1.5px;display:flex;opacity:.9"><span style="width:70%;border-radius:1.5px;background:currentColor"></span></span></span>
+</div>
+<div style="flex:1;min-height:0;position:relative">
+
+<sc-if value="{{ is.login }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;padding:16px 28px 36px;box-sizing:border-box">
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+<span style="height:6px;border-radius:9px;background:var(--ln)"></span><span style="height:6px;border-radius:9px;background:var(--ln)"></span><span style="height:6px;border-radius:9px;background:var(--ln)"></span><span style="height:6px;border-radius:9px;background:var(--ln)"></span><span style="height:6px;border-radius:9px;background:var(--ac)"></span><span style="height:6px;border-radius:9px;background:var(--ln)"></span><span style="height:6px;border-radius:9px;background:var(--ln)"></span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-align:center"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span style="color:var(--acTx)">SEX</span><span>SÁB</span><span>DOM</span></div>
+<div style="margin-top:auto;padding-top:40px">
+<div style="display:flex;align-items:flex-start;gap:10px"><span style="font-family:var(--fd);font-weight:var(--fw);font-size:78px;line-height:.9;letter-spacing:var(--ls)">Sextou</span><span style="background:var(--ac);color:var(--acInk);font-weight:800;font-size:18px;padding:6px 10px;border-radius:10px;margin-top:4px">IA</span></div>
+<p style="margin:16px 0 0;font-size:17px;line-height:1.45;color:var(--mut);max-width:250px;text-wrap:pretty">Seu planner financeiro semanal com IA</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;margin-top:36px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">E-mail<input type="email" placeholder="voce@email.com" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Senha<input type="password" placeholder="••••••••" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<button onClick="{{ nav.tInicio }}" style="margin-top:6px;height:58px;width:100%;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer" style-active="transform:scale(.98)">Entrar</button>
+<div style="display:flex;justify-content:center;gap:6px;font-size:14px;color:var(--mut)"><span>Não tem conta?</span><button onClick="{{ nav.cadastro }}" style="background:none;border:0;padding:0;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Criar conta</button></div>
+<button onClick="{{ forgot }}" style="background:none;border:0;padding:0;color:var(--mut);font-size:13px;cursor:pointer">Esqueceu sua senha?</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.cadastro }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--acTx)">PASSO 1 DE 1</span><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:40px;line-height:1">Criar Conta</h1></div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Nome completo<input placeholder="Maria Silva" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">E-mail<input type="email" placeholder="voce@email.com" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Senha<input type="password" placeholder="Mínimo 8 caracteres" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:600;color:var(--mut)">Renda semanal (R$)</span>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--fd);font-weight:var(--fw);font-size:24px;color:var(--mut)">R$</span><input inputMode="decimal" placeholder="500,00" style="flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:40px;padding:0"></input></div>
+<p style="margin:0;font-size:13px;line-height:1.45;color:var(--mut);text-wrap:pretty">A renda semanal vira o orçamento de cada semana, de segunda a domingo.</p>
+</div>
+<button onClick="{{ nav.tInicio }}" style="margin-top:4px;height:58px;width:100%;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer" style-active="transform:scale(.98)">Criar minha conta</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.inicio }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 120px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:var(--mut)">Olá, Maria</span><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:30px;line-height:1.05">Semana 07 — 13 Dez</h1></div>
+<button onClick="{{ nav.tPerfil }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:0;background:var(--sf2);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer">MS</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+<div style="height:58px;border-radius:16px;box-sizing:border-box;border:{{ d.b }};background:{{ d.bg }};color:{{ d.c }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"><span style="font-size:9px;font-weight:800;letter-spacing:.08em;opacity:.85">{{ d.l }}</span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{ d.n }}</span></div>
+</sc-for>
+</div>
+<div style="background:var(--hero);color:var(--heroInk);border-radius:calc(var(--r) + 6px);padding:22px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--heroMut)">Saldo disponível</span><span style="font-size:12px;font-weight:700;color:var(--heroMut)">{{ home.pctLabel }}</span></div>
+<div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls)"><span style="font-size:22px">R$</span><span style="font-size:60px;line-height:1">{{ home.saldoInt }}</span><span style="font-size:26px">,{{ home.cents }}</span></div>
+<span style="font-size:13px;color:var(--heroMut)">de R$ 500,00 planejados</span>
+<div style="height:10px;border-radius:999px;background:var(--heroTrack);margin-top:14px;overflow:hidden"><div style="height:100%;border-radius:999px;background:var(--heroBar);width:{{ home.pct }}"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-top:6px"><span>Gasto: {{ home.spent }}</span><span style="color:var(--heroMut)">Até domingo</span></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+<button onClick="{{ nav.novaTx }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-size:12px;font-weight:600;cursor:pointer"><span style="width:60px;height:60px;border-radius:20px;background:var(--ac);color:var(--acInk);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:500">+</span>Adicionar</button>
+<button onClick="{{ nav.importar }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-size:12px;font-weight:600;cursor:pointer"><span style="width:60px;height:60px;box-sizing:border-box;border-radius:20px;background:var(--sf);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:22px">↓</span>Importar</button>
+<button onClick="{{ nav.sugestao }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-size:12px;font-weight:600;cursor:pointer"><span style="width:60px;height:60px;box-sizing:border-box;border-radius:20px;background:var(--aiBg);color:var(--ai);display:flex;align-items:center;justify-content:center;font-size:22px">✦</span>Dica IA</button>
+<button onClick="{{ nav.tMetas }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink);font-size:12px;font-weight:600;cursor:pointer"><span style="width:60px;height:60px;box-sizing:border-box;border-radius:20px;background:var(--sf);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:22px">◎</span>Metas</button>
+</div>
+<button onClick="{{ nav.sugestao }}" style="text-align:left;background:var(--aiBg);border:0;border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px;color:var(--ink);cursor:pointer">
+<span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--ai)">✦ SUGESTÃO DA IA</span>
+<span style="font-size:17px;font-weight:700;line-height:1.3">Você pode economizar R$ 45 nesta semana</span>
+<span style="font-size:13px;line-height:1.45;color:var(--mut)">Os pedidos de delivery já somam R$ 78,80. Toque para ver as dicas.</span>
+</button>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><h2 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:22px">Transações recentes</h2><button onClick="{{ nav.tTransacoes }}" style="background:none;border:0;padding:0;font-size:13px;font-weight:700;color:var(--acTx);cursor:pointer">Ver todas →</button></div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:6px 14px;display:flex;flex-direction:column">
+<sc-for list="{{ home.recent }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.open }}" style="display:flex;align-items:center;gap:12px;padding:10px 0;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;width:100%">
+<span style="width:44px;height:44px;border-radius:14px;flex:none;background:{{ t.tile }};display:flex;align-items:center;justify-content:center;font-size:20px">{{ t.e }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.d }}</span><span style="font-size:12px;color:{{ t.catColor }}">{{ t.c }}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><span style="font-size:15px;font-weight:700;color:{{ t.color }};font-variant-numeric:tabular-nums">{{ t.amt }}</span><span style="font-size:11px;color:var(--mut)">{{ t.when }}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><h2 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:22px">Metas ativas</h2><button onClick="{{ nav.tMetas }}" style="background:none;border:0;padding:0;font-size:13px;font-weight:700;color:var(--acTx);cursor:pointer">Ver todas →</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<sc-for list="{{ home.goals }}" as="g" hint-placeholder-count="2">
+<button onClick="{{ g.open }}" style="text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;color:var(--ink);cursor:pointer">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%"><span style="font-size:26px">{{ g.e }}</span><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:24px">{{ g.pctLabel }}</span></div>
+<span style="font-size:14px;font-weight:700">{{ g.n }}</span>
+<div style="height:6px;width:100%;border-radius:999px;background:var(--sf2);overflow:hidden"><div style="height:100%;border-radius:999px;background:var(--ac);width:{{ g.w }}"></div></div>
+<span style="font-size:11px;color:var(--mut)">{{ g.short }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.transacoes }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 120px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:38px;line-height:1">Transações</h1>
+<div style="display:flex;align-items:center;justify-content:space-between;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:5px">
+<button onClick="{{ tx.prev }}" style="width:40px;height:40px;border-radius:999px;border:0;background:var(--sf2);color:var(--ink);font-size:18px;cursor:pointer">‹</button>
+<span style="font-size:14px;font-weight:700">{{ tx.weekLabel }}</span>
+<button onClick="{{ tx.next }}" style="width:40px;height:40px;border-radius:999px;border:0;background:var(--sf2);color:var(--ink);font-size:18px;cursor:pointer;opacity:{{ tx.nextOp }}">›</button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:var(--mut)">Entradas</span><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:24px;color:var(--pos)">{{ tx.inTotal }}</span></div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:var(--mut)">Saídas</span><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:24px">{{ tx.outTotal }}</span></div>
+</div>
+<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px">
+<sc-for list="{{ tx.chips }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.pick }}" style="flex:none;height:38px;padding:0 16px;border-radius:999px;border:1.5px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:13px;font-weight:700;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:6px 14px;display:flex;flex-direction:column">
+<sc-for list="{{ tx.list }}" as="t" hint-placeholder-count="6">
+<button onClick="{{ t.open }}" style="display:flex;align-items:center;gap:12px;padding:10px 0;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;width:100%">
+<span style="width:44px;height:44px;border-radius:14px;flex:none;background:{{ t.tile }};display:flex;align-items:center;justify-content:center;font-size:20px">{{ t.e }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.d }}</span><span style="font-size:12px;color:{{ t.catColor }}">{{ t.c }}</span></span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none"><span style="font-size:15px;font-weight:700;color:{{ t.color }};font-variant-numeric:tabular-nums">{{ t.amt }}</span><span style="font-size:11px;color:var(--mut)">{{ t.when }}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{ tx.empty }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px 0;text-align:center;font-size:14px;color:var(--mut)">Nenhuma transação neste filtro.</p></sc-if>
+</div>
+<button onClick="{{ nav.categorizacao }}" style="height:54px;border-radius:999px;border:0;background:var(--aiBg);color:var(--ai);font-size:14px;font-weight:800;cursor:pointer">✦ Revisar e categorizar com a IA →</button>
+<p style="margin:0;text-align:center;font-size:12px;color:var(--mut)">Toque para editar · toque e segure para excluir.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.metas }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 120px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:38px;line-height:1">Metas</h1><span style="font-size:14px;color:var(--mut)">Acompanhe seus objetivos</span></div>
+<span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-top:6px">ATIVAS</span>
+<sc-for list="{{ goals.active }}" as="g" hint-placeholder-count="3">
+<button onClick="{{ g.open }}" style="text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px;color:var(--ink);cursor:pointer;width:100%">
+<div style="display:flex;align-items:center;gap:14px;width:100%">
+<span style="width:52px;height:52px;border-radius:16px;flex:none;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:26px">{{ g.e }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:700">{{ g.n }}</span><span style="font-size:12px;color:var(--mut)">{{ g.line }}</span></span>
+<span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:30px">{{ g.pctLabel }}</span>
+</div>
+<div style="height:8px;width:100%;border-radius:999px;background:var(--sf2);overflow:hidden"><div style="height:100%;border-radius:999px;background:var(--ac);width:{{ g.w }}"></div></div>
+</button>
+</sc-for>
+<span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-top:6px">CONCLUÍDAS</span>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:14px">
+<span style="width:52px;height:52px;border-radius:16px;flex:none;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:26px">🎧</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:700">Fone Bluetooth</span><span style="font-size:12px;color:var(--mut)">R$ 250 / R$ 250 · Concluída em Ago/2026</span></span>
+<span style="width:32px;height:32px;border-radius:999px;background:var(--pos);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800">✓</span>
+</div>
+<button onClick="{{ nav.novaMeta }}" style="height:56px;border-radius:var(--r);border:1.5px dashed var(--mut);background:transparent;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer">+ Criar nova meta</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.perfil }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 120px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:38px;line-height:1">Perfil</h1>
+<div style="display:flex;align-items:center;gap:16px">
+<span style="width:76px;height:76px;border-radius:999px;flex:none;background:var(--ac);color:var(--acInk);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:var(--fw);font-size:28px">MS</span>
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Maria Silva</span><span style="font-size:14px;color:var(--mut)">maria@email.com</span></span>
+</div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px 16px;display:flex;flex-direction:column">
+<sc-for list="{{ profile }}" as="p" hint-placeholder-count="7">
+<button onClick="{{ p.go }}" style="display:flex;align-items:center;gap:14px;padding:12px 0;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;width:100%;opacity:{{ p.op }}">
+<span style="width:40px;height:40px;border-radius:12px;flex:none;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:18px">{{ p.e }}</span>
+<span style="flex:1;font-size:15px;font-weight:600">{{ p.n }}</span>
+<span style="font-size:13px;font-weight:600;color:var(--mut)">{{ p.v }}</span>
+<span style="font-size:18px;color:var(--mut)">›</span>
+</button>
+</sc-for>
+</div>
+<button onClick="{{ nav.logout }}" style="height:54px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--neg);font-size:15px;font-weight:700;cursor:pointer">Sair da conta</button>
+<p style="margin:0;text-align:center;font-size:12px;color:var(--mut)">SextouIA v1.0 — TCC ADS ULBRA Torres</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.novaTx }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Nova Transação</h1></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;background:var(--sf2);border-radius:999px;padding:4px">
+<sc-for list="{{ nt.seg }}" as="s" hint-placeholder-count="2">
+<button onClick="{{ s.pick }}" style="height:44px;border-radius:999px;border:0;background:{{ s.bg }};color:{{ s.fg }};font-size:14px;font-weight:700;cursor:pointer">{{ s.label }}</button>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 6px">
+<span style="font-size:13px;font-weight:600;color:var(--mut)">Valor (R$)</span>
+<div style="display:flex;align-items:baseline;justify-content:center;gap:6px;width:100%"><span style="font-family:var(--fd);font-weight:var(--fw);font-size:28px;color:var(--mut)">R$</span><input inputMode="decimal" placeholder="0,00" value="{{ nt.valor }}" onChange="{{ nt.onValor }}" style="width:200px;background:none;border:0;outline:none;color:var(--ink);font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:56px;padding:0;text-align:left"></input></div>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Descrição<input placeholder="Ex.: Mercado da semana" value="{{ nt.desc }}" onChange="{{ nt.onDesc }}" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Data<input placeholder="09/12/2026" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600;color:var(--mut)">Categoria (opcional)</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ nt.cats }}" as="c" hint-placeholder-count="13">
+<button onClick="{{ c.pick }}" style="height:38px;padding:0 14px;border-radius:999px;border:1.5px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:13px;font-weight:600;cursor:pointer">{{ c.label }}</button>
+</sc-for>
+</div></div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Observações (opcional)<textarea rows="3" placeholder="Algum detalhe para lembrar depois?" style="width:100%;box-sizing:border-box;padding:14px 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none;resize:none" style-focus="border-color:var(--ink)"></textarea></label>
+<button onClick="{{ nt.save }}" style="height:58px;width:100%;flex:none;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer" style-active="transform:scale(.98)">Salvar Transação</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.novaMeta }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Nova Meta</h1></div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px">
+<span style="width:84px;height:84px;border-radius:26px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:42px">{{ nm.sel }}</span>
+<span style="font-size:13px;font-weight:600;color:var(--mut)">Escolha um emoji</span>
+<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%">
+<sc-for list="{{ nm.emojis }}" as="m" hint-placeholder-count="8">
+<button onClick="{{ m.pick }}" style="aspect-ratio:1;border-radius:12px;border:1.5px solid {{ m.bd }};background:{{ m.bg }};font-size:20px;cursor:pointer;padding:0">{{ m.e }}</button>
+</sc-for>
+</div>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Qual é a meta?<input placeholder="Ex.: Viagem de férias" value="{{ nm.name }}" onChange="{{ nm.onName }}" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Valor alvo (R$)<input inputMode="decimal" placeholder="1.200,00" value="{{ nm.valor }}" onChange="{{ nm.onValor }}" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut)">Até quando você quer juntar? (opcional)</span>
+<sc-if value="{{ nm.noDate }}" hint-placeholder-val="{{ true }}"><button onClick="{{ nm.toggleDate }}" style="height:54px;border-radius:16px;border:1.5px dashed var(--mut);background:transparent;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer">Definir data</button></sc-if>
+<sc-if value="{{ nm.showDate }}" hint-placeholder-val="{{ false }}"><input placeholder="dd/mm/aaaa" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid var(--ink);color:var(--ink);font-size:15px;font-weight:500;outline:none"></input></sc-if>
+<span style="font-size:12px;line-height:1.45;color:var(--mut)">Com uma data, o SextouIA mostra quanto guardar por semana.</span></div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Descrição (opcional)<input placeholder="Ex.: Conhecer Gramado com as amigas" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<button onClick="{{ nm.create }}" style="height:58px;width:100%;flex:none;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer" style-active="transform:scale(.98)">Criar Meta</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.meta }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Meta</h1></div>
+<div style="background:var(--hero);color:var(--heroInk);border-radius:calc(var(--r) + 6px);padding:22px;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:14px"><span style="width:60px;height:60px;border-radius:18px;background:var(--heroTrack);display:flex;align-items:center;justify-content:center;font-size:32px;flex:none">{{ g.e }}</span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px;line-height:1.05">{{ g.n }}</span><span style="font-size:13px;color:var(--heroMut)">{{ g.d }}</span></span></div>
+<div style="display:flex;align-items:baseline;gap:8px;margin-top:22px;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls)"><span style="font-size:48px;line-height:1">{{ g.saved }}</span></div>
+<span style="font-size:14px;color:var(--heroMut)">de {{ g.target }}</span>
+<div style="height:12px;border-radius:999px;background:var(--heroTrack);margin-top:14px;overflow:hidden"><div style="height:100%;border-radius:999px;background:var(--heroBar);width:{{ g.w }}"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:6px"><span>{{ g.pctLabel }} guardado</span><span style="color:var(--heroMut)">Faltam {{ g.left }}</span></div>
+</div>
+<sc-if value="{{ g.hasPlan }}" hint-placeholder-val="{{ true }}">
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;color:var(--mut)">Para chegar até {{ g.date }}, guarde</span>
+<span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:30px;color:var(--acTx)">{{ g.perWeek }} por semana</span>
+<span style="font-size:13px;color:var(--mut)">({{ g.weeks }} semanas, contando esta).</span>
+</div>
+</sc-if>
+<sc-if value="{{ g.noPlan }}" hint-placeholder-val="{{ false }}"><div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;font-size:13px;line-height:1.45;color:var(--mut)">Defina uma data para ver quanto guardar por semana.</div></sc-if>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Quanto você quer guardar agora? (R$)<input inputMode="decimal" placeholder="50,00" value="{{ guardar.value }}" onChange="{{ guardar.onChange }}" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<button onClick="{{ guardar.go }}" style="height:58px;width:100%;flex:none;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer" style-active="transform:scale(.98)">Guardar dinheiro</button>
+<p style="margin:-6px 0 0;text-align:center;font-size:12px;color:var(--mut)">O valor guardado é descontado do saldo desta semana.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button onClick="{{ nav.novaMeta }}" style="height:50px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer">Editar meta</button>
+<button onClick="{{ guardar.del }}" style="height:50px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--neg);font-size:14px;font-weight:700;cursor:pointer">Apagar meta</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.importar }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Importar Extrato</h1></div>
+<button onClick="{{ imp.pick }}" style="border-radius:var(--r);border:1.5px dashed var(--mut);background:var(--sf);padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink);cursor:pointer">
+<span style="width:56px;height:56px;border-radius:999px;background:var(--ac);color:var(--acInk);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">↑</span>
+<span style="font-size:15px;font-weight:700">{{ imp.label }}</span>
+<span style="font-size:12px;color:var(--mut)">Formatos aceitos: OFX ou CSV</span>
+</button>
+<div style="display:flex;align-items:center;gap:14px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px">
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:700">É fatura de cartão de crédito (CSV)</span><span style="font-size:12px;line-height:1.4;color:var(--mut)">Marque se, no seu CSV, as compras aparecem com valor positivo.</span></span>
+<button onClick="{{ imp.toggle }}" style="width:52px;height:32px;flex:none;border-radius:999px;border:0;background:{{ imp.track }};padding:3px;display:flex;justify-content:{{ imp.knob }};cursor:pointer"><span style="width:26px;height:26px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:999px;flex:none;background:var(--pos);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800">✓</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">extrato_nubank.csv</span><span style="font-size:12px;color:var(--mut)">23 transações importadas · 01/12 a 07/12</span></span></div>
+<div style="display:flex;flex-direction:column;gap:8px;font-size:13px;padding-top:12px;border-top:1px solid var(--ln)">
+<span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:9px;background:var(--pos)"></span>20 categorizadas automaticamente</span>
+<span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:9px;background:var(--warn)"></span>3 ainda sem categoria</span>
+<span style="display:flex;align-items:center;gap:10px;color:var(--mut)"><span style="width:8px;height:8px;border-radius:9px;background:var(--mut)"></span>2 já existiam e foram ignoradas</span>
+</div>
+</div>
+<div style="background:var(--warnBg);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:800;color:var(--warn)">4 linhas do arquivo não foram importadas</span>
+<span style="font-size:12px;line-height:1.45;color:var(--ink)">Confira no extrato do banco e lance à mão se forem gastos de verdade.</span>
+<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;line-height:1.45;color:var(--ink);opacity:.85">
+<span>Linha 12 · valor inválido ('12.3x') · PADARIA PAO QUENTE</span><span>Linha 18 · sem data · SALDO DO DIA</span><span>Linha 25 · valor zerado · ESTORNO TARIFA</span><span>Linha 31 · data inválida ('31/02/2026') · MERCADO</span>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button onClick="{{ nav.tTransacoes }}" style="height:52px;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:14px;font-weight:800;cursor:pointer">Ver transações</button>
+<button onClick="{{ nav.categorizacao }}" style="height:52px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer">Revisar categorias</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+<h2 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:22px">Como funciona?</h2>
+<sc-for list="{{ imp.steps }}" as="s" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;font-size:14px"><span style="width:28px;height:28px;border-radius:999px;flex:none;border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">{{ s.n }}</span><span>{{ s.t }}</span></div>
+</sc-for>
+<p style="margin:0;font-size:12px;line-height:1.45;color:var(--mut)">Pode importar o mesmo extrato de novo: o que já foi importado é ignorado.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.categorizacao }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Categorização</h1></div>
+<div style="background:var(--aiBg);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--ai)">✦ CATEGORIZADO POR IA</span>
+<span style="font-size:14px;line-height:1.45">20 transações categorizadas automaticamente. Revise e confirme.</span>
+</div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px 16px;display:flex;flex-direction:column">
+<sc-for list="{{ cz.rows }}" as="r" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px 0;border-bottom:{{ r.sep }}">
+<button onClick="{{ r.toggle }}" style="display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:var(--ink);text-align:left;cursor:pointer;width:100%">
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:700;letter-spacing:.02em">{{ r.d }}</span>
+<span style="display:flex;align-items:center;gap:8px;font-size:12px;color:{{ r.catColor }}"><span>{{ r.cat }}</span><span style="padding:2px 8px;border-radius:999px;background:var(--sf2);font-size:10px;font-weight:800;letter-spacing:.06em;color:{{ r.srcColor }}">{{ r.src }}</span></span></span>
+<span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;flex:none">{{ r.amt }}</span>
+</button>
+<sc-if value="{{ r.isOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" style="height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--ln);background:var(--sf2);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer">{{ c.label }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<button onClick="{{ cz.confirm }}" style="height:58px;width:100%;flex:none;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer">Confirmar Categorias</button>
+<button onClick="{{ cz.auto }}" style="height:52px;width:100%;flex:none;border-radius:999px;border:0;background:var(--aiBg);color:var(--ai);font-size:14px;font-weight:800;cursor:pointer;opacity:{{ cz.autoOp }}">✦ Categorizar pendentes ({{ cz.pending }})</button>
+<p style="margin:0;text-align:center;font-size:12px;color:var(--mut)">Toque numa transação para corrigir a categoria.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.sugestao }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Sugestão da IA</h1></div>
+<div style="background:var(--ai);color:var(--aiInk);border-radius:calc(var(--r) + 6px);padding:22px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:13px;font-weight:800">✦ Análise da sua semana</span><span style="padding:4px 10px;border-radius:999px;border:1.5px solid currentColor;font-size:11px;font-weight:800">Confiança: 85%</span></div>
+<span style="font-size:12px;opacity:.75">Baseada nos seus gastos de 07/12 a 13/12</span>
+<sc-if value="{{ sg.ready }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:34px;line-height:1.02;text-wrap:balance">Dá para economizar R$ 45 até domingo</span>
+<span style="font-size:14px;line-height:1.45;opacity:.85">Você gastou metade do orçamento em 3 dias, e o delivery é o maior gasto da semana.</span></div>
+</sc-if>
+<sc-if value="{{ sg.analyzing }}" hint-placeholder-val="{{ false }}"><div style="margin-top:16px;display:flex;flex-direction:column;gap:10px"><span style="font-size:16px;font-weight:700">Analisando seus gastos…</span><span style="height:12px;width:90%;border-radius:9px;background:currentColor;opacity:.15"></span><span style="height:12px;width:70%;border-radius:9px;background:currentColor;opacity:.15"></span></div></sc-if>
+</div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mut)">INSIGHT PRINCIPAL</span>
+<span style="font-size:15px;line-height:1.45">Alimentação fora de casa já soma <b>R$ 78,80</b>, 31% do que você gastou nesta semana.</span>
+</div>
+<h2 style="margin:4px 0 0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:22px">Dicas para esta semana</h2>
+<sc-for list="{{ sg.tips }}" as="t" hint-placeholder-count="3">
+<div style="display:flex;gap:14px;align-items:flex-start"><span style="width:32px;height:32px;border-radius:999px;flex:none;background:var(--ac);color:var(--acInk);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800">{{ t.n }}</span><span style="display:flex;flex-direction:column;gap:3px;padding-top:4px"><span style="font-size:15px;font-weight:700">{{ t.t }}</span><span style="font-size:13px;line-height:1.45;color:var(--mut)">{{ t.d }}</span></span></div>
+</sc-for>
+<sc-if value="{{ sg.fbOpen }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+<button onClick="{{ sg.up }}" style="height:50px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer">👍 Foi útil</button>
+<button onClick="{{ sg.down }}" style="height:50px;border-radius:999px;border:1.5px solid var(--ln);background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer">👎 Não foi útil</button>
+</div>
+</sc-if>
+<sc-if value="{{ sg.hasMsg }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 16px;border-radius:var(--r);background:var(--sf2);font-size:13px;line-height:1.45">{{ sg.msg }}</div></sc-if>
+<button onClick="{{ sg.regen }}" style="height:52px;border-radius:999px;border:0;background:var(--aiBg);color:var(--ai);font-size:14px;font-weight:800;cursor:pointer">↻ Gerar nova análise</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.conquistas }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Conquistas</h1></div>
+<div style="background:var(--hero);color:var(--heroInk);border-radius:calc(var(--r) + 6px);padding:22px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:baseline;gap:10px;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls)"><span style="font-size:64px;line-height:1">4</span><span style="font-size:24px;color:var(--heroMut)">de 12</span></div>
+<span style="font-size:14px;font-weight:600">desbloqueadas</span>
+<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:10px"><span style="height:8px;border-radius:9px;background:var(--heroBar)"></span><span style="height:8px;border-radius:9px;background:var(--heroBar)"></span><span style="height:8px;border-radius:9px;background:var(--heroBar)"></span><span style="height:8px;border-radius:9px;background:var(--heroBar)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span><span style="height:8px;border-radius:9px;background:var(--heroTrack)"></span></div>
+</div>
+<span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-top:4px">DESBLOQUEADAS</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<sc-for list="{{ ach.unlocked }}" as="a" hint-placeholder-count="4">
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px">
+<span style="width:48px;height:48px;border-radius:999px;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:24px">{{ a.e }}</span>
+<span style="font-size:14px;font-weight:700">{{ a.n }}</span>
+<span style="font-size:12px;line-height:1.4;color:var(--mut)">{{ a.d }}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-top:4px">BLOQUEADAS</span>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px 16px;display:flex;flex-direction:column">
+<sc-for list="{{ ach.locked }}" as="a" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:14px;padding:12px 0">
+<span style="width:44px;height:44px;border-radius:999px;flex:none;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:20px;filter:grayscale(1);opacity:.6">{{ a.e }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+<span style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:700">{{ a.n }}</span><span style="font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap">{{ a.p }}</span></span>
+<span style="font-size:12px;color:var(--mut)">{{ a.d }}</span>
+<span style="height:5px;border-radius:999px;background:var(--sf2);overflow:hidden;display:flex"><span style="height:100%;border-radius:999px;background:var(--ink);width:{{ a.w }}"></span></span>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.renda }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Renda semanal</h1></div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Nome<input placeholder="Maria Silva" style="width:100%;box-sizing:border-box;height:54px;padding:0 18px;border-radius:16px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:600;color:var(--mut)">Renda semanal (R$)</span>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:var(--fd);font-weight:var(--fw);font-size:26px;color:var(--mut)">R$</span><input inputMode="decimal" placeholder="500,00" style="flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:48px;padding:0"></input></div>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.5;color:var(--mut);text-wrap:pretty">A renda semanal é o orçamento de cada semana. A mudança vale a partir desta semana; as semanas encerradas não mudam.</p>
+<button onClick="{{ saveRenda }}" style="height:58px;width:100%;flex:none;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:16px;font-weight:800;cursor:pointer">Salvar</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.categorias }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Categorias</h1></div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:48px;height:48px;border-radius:14px;flex:none;background:{{ cat.tile }};display:flex;align-items:center;justify-content:center;font-size:24px">{{ cat.sel }}</span><span style="font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:22px">Nova categoria</span></div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;color:var(--mut)">Nome<input placeholder="Ex.: Academia" value="{{ cat.name }}" onChange="{{ cat.onName }}" style="width:100%;box-sizing:border-box;height:50px;padding:0 16px;border-radius:14px;background:var(--sf2);border:1.5px solid transparent;color:var(--ink);font-size:15px;font-weight:500;outline:none" style-focus="border-color:var(--ink)"></input></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut)">Emoji</span>
+<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px">
+<sc-for list="{{ cat.emojis }}" as="m" hint-placeholder-count="16"><button onClick="{{ m.pick }}" style="aspect-ratio:1;border-radius:10px;border:1.5px solid {{ m.bd }};background:{{ m.bg }};font-size:18px;cursor:pointer;padding:0">{{ m.e }}</button></sc-for>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut)">Cor</span>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{ cat.colors }}" as="k" hint-placeholder-count="8"><button onClick="{{ k.pick }}" style="width:30px;height:30px;border-radius:999px;border:0;background:{{ k.c }};box-shadow:{{ k.ring }};cursor:pointer;padding:0"></button></sc-for>
+</div></div>
+<button onClick="{{ cat.create }}" style="height:52px;width:100%;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:15px;font-weight:800;cursor:pointer">Criar categoria</button>
+</div>
+<span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-top:4px">SUAS CATEGORIAS</span>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px 16px;display:flex;flex-direction:column">
+<sc-for list="{{ cat.mine }}" as="m" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0"><span style="width:40px;height:40px;border-radius:12px;flex:none;background:{{ m.tile }};display:flex;align-items:center;justify-content:center;font-size:18px">{{ m.e }}</span><span style="flex:1;font-size:15px;font-weight:600">{{ m.n }}</span><span style="width:10px;height:10px;border-radius:9px;background:{{ m.c }}"></span></div>
+</sc-for>
+</div>
+<span style="font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-top:4px">PADRÃO DO SEXTOUIA</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ cat.defaults }}" as="d" hint-placeholder-count="13"><span style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600">{{ d.label }}</span></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ is.historico }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px">
+<div style="display:flex;align-items:center;gap:12px"><button onClick="{{ back }}" style="width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer">←</button><h1 style="margin:0;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls);font-size:26px">Histórico de semanas</h1></div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:calc(var(--r) + 6px);padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:baseline;gap:8px;font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls)"><span style="font-size:52px;line-height:1">4</span><span style="font-size:22px;color:var(--mut)">de 5</span></div>
+<span style="font-size:14px;line-height:1.4;color:var(--mut);margin-top:-6px">semanas encerradas dentro do orçamento</span>
+<div style="position:relative;height:140px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;margin-top:6px">
+<div style="position:absolute;left:0;right:0;bottom:83.3%;border-top:1.5px dashed var(--mut);opacity:.6"></div>
+<span style="position:absolute;right:0;bottom:83.3%;transform:translateY(-4px);font-size:10px;font-weight:700;color:var(--mut)">R$ 500</span>
+<sc-for list="{{ hist.bars }}" as="b" hint-placeholder-count="6"><div style="height:{{ b.h }};border-radius:10px 10px 4px 4px;background:{{ b.c }}"></div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:-6px">
+<sc-for list="{{ hist.bars }}" as="b" hint-placeholder-count="6"><span style="text-align:center;font-size:10px;font-weight:700;color:var(--mut)">{{ b.l }}</span></sc-for>
+</div>
+</div>
+<div style="background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:4px 16px;display:flex;flex-direction:column">
+<sc-for list="{{ hist.weeks }}" as="w" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:{{ w.sep }}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:15px;font-weight:700">{{ w.l }}</span><span style="padding:3px 10px;border-radius:999px;background:var(--sf2);font-size:11px;font-weight:800;color:{{ w.sc }}">{{ w.st }}</span></div>
+<span style="font-size:12px;color:var(--mut)">{{ w.line }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:16px;right:16px;bottom:22px;height:68px;border-radius:999px;background:var(--sf);border:1px solid var(--ln);box-shadow:0 14px 34px rgba(0,0,0,.22);display:grid;grid-template-columns:1fr 1fr 70px 1fr 1fr;align-items:center;padding:0 6px">
+<sc-for list="{{ tabsL }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="height:56px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:{{ t.fw }};color:{{ t.c }}"><span style="width:5px;height:5px;border-radius:9px;background:var(--acTx);opacity:{{ t.o }}"></span>{{ t.label }}</button></sc-for>
+<button onClick="{{ nav.novaTx }}" style="justify-self:center;width:54px;height:54px;border-radius:999px;border:0;background:var(--ac);color:var(--acInk);font-size:28px;font-weight:500;cursor:pointer;line-height:1">+</button>
+<sc-for list="{{ tabsR }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.go }}" style="height:56px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:{{ t.fw }};color:{{ t.c }}"><span style="width:5px;height:5px;border-radius:9px;background:var(--acTx);opacity:{{ t.o }}"></span>{{ t.label }}</button></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);max-width:320px;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.25);white-space:nowrap">{{ toast }}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;screen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;cadastro&quot;,&quot;inicio&quot;,&quot;transacoes&quot;,&quot;metas&quot;,&quot;perfil&quot;,&quot;novaTx&quot;,&quot;novaMeta&quot;,&quot;meta&quot;,&quot;importar&quot;,&quot;categorizacao&quot;,&quot;sugestao&quot;,&quot;conquistas&quot;,&quot;renda&quot;,&quot;categorias&quot;,&quot;historico&quot;],&quot;default&quot;:&quot;login&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  static T = {
+    a: { bg:'#0C0C0E', sf:'#161619', sf2:'#212126', ink:'#F5F4EF', mut:'#9D9CA6', ln:'#2A2A31', ac:'#D4FF3A', acInk:'#0C0C0E', acTx:'#D4FF3A', hero:'#D4FF3A', heroInk:'#0C0C0E', heroMut:'rgba(12,12,14,.62)', heroBar:'#0C0C0E', heroTrack:'rgba(12,12,14,.13)', pos:'#5BE49B', neg:'#FF7A66', ai:'#B9A2FF', aiInk:'#0C0C0E', aiBg:'rgba(185,162,255,.13)', warn:'#FFB547', warnBg:'rgba(255,181,71,.12)', fd:"'Space Grotesk',sans-serif", fb:"'Manrope',sans-serif", fw:'700', ls:'-0.035em', r:'22px' }
+  };
+  static CATS = [
+    {e:'🍔',n:'Alimentação',c:'#FF7A59'},{e:'🚌',n:'Transporte',c:'#F5B83D'},{e:'🏠',n:'Moradia',c:'#5B8CFF'},{e:'💊',n:'Saúde',c:'#3CCB8F'},{e:'📚',n:'Educação',c:'#9B7BFF'},{e:'🎬',n:'Lazer',c:'#FF5FA2'},{e:'👕',n:'Vestuário',c:'#FF9F43'},{e:'📱',n:'Assinaturas',c:'#7C83FF'},{e:'🐾',n:'Pets',c:'#C07CFF'},{e:'📈',n:'Investimentos',c:'#2FBF8F'},{e:'💼',n:'Salário',c:'#3BA6FF'},{e:'💰',n:'Freelance',c:'#8F7BFF'},{e:'🏷️',n:'Outros',c:'#9AA0A6'}
+  ];
+  rootRef = React.createRef();
+  state = {
+    screen: this.props.screen || 'login', hist: [], toast: '', extra: 0,
+    txs: [
+      {d:'iFood - Burger King',c:'Alimentação',v:-32.90,when:'Hoje'},{d:'Uber - Centro',c:'Transporte',v:-18.50,when:'Hoje'},{d:'Salário semanal',c:'Salário',v:500,when:'07/12'},{d:'Netflix',c:'Assinaturas',v:-39.90,when:'Ontem'},{d:'PIX enviado - João S.',c:null,v:-50,when:'06/12'},{d:'Zaffari Torres',c:'Alimentação',v:-128.70,when:'05/12'},{d:'Freela - logo',c:'Freelance',v:150,when:'05/12'},{d:'Tabacaria Central',c:null,v:-22,when:'04/12'}
+    ],
+    filter: 'todas', week: 0, tipo: 'd', cat: -1, desc: '', valor: '',
+    goals: [
+      {e:'✈️',n:'Viagem de férias',d:'Conhecer Gramado com as amigas',s:350,t:1200,until:'Mar/2027',date:'28/03/2027',weeks:16},
+      {e:'💻',n:'Notebook novo',d:'Sem descrição',s:800,t:4000},
+      {e:'🏠',n:'Reserva de emergência',d:'Para imprevistos',s:2100,t:5000}
+    ],
+    goalSel: 0, guardar: '', mEmoji: 0, mName: '', mValor: '', mDate: false,
+    cc: false, importing: false,
+    rows: [
+      {d:'IFOOD *PIZZA HUT',c:'Alimentação',src:'ia',v:45.90},{d:'UBER *TRIP',c:'Transporte',src:'regra',v:22},{d:'VET CLINICA AMIGO FIEL',c:'Pets',src:'ia',v:120},{d:'SPOTIFY',c:'Assinaturas',src:'regra',v:21.90},{d:'CINE TORRES SHOPPING',c:'Lazer',src:'voce',v:35},{d:'PIX ENVIADO - JOAO S.',c:null,src:'',v:50}
+    ],
+    openRow: -1, fb: '', analyzing: false,
+    ncEmoji: 0, ncColor: 3, ncName: '',
+    mine: [{e:'🏋️',n:'Academia',c:'#3BA6FF'},{e:'☕',n:'Cafezinho',c:'#FF9F43'}]
+  };
+  componentDidMount() { this.applyTheme(); }
+  componentDidUpdate(prev) {
+    this.applyTheme();
+    if (prev.screen !== this.props.screen && this.props.screen) this.setState({ screen: this.props.screen, hist: [] });
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._t2); clearTimeout(this._t3); }
+  applyTheme() {
+    const el = this.rootRef.current; if (!el) return;
+    const key = 'a';
+    if (this._k === key && this._el === el) return;
+    const t = Component.T[key];
+    Object.keys(t).forEach(k => el.style.setProperty('--' + k, t[k]));
+    this._k = key; this._el = el;
+  }
+  go(s) { this.setState(st => ({ hist: [...st.hist, st.screen], screen: s, openRow: -1 })); }
+  tab(s) { this.setState({ screen: s, hist: [], openRow: -1 }); }
+  back() { this.setState(st => st.hist.length ? { screen: st.hist[st.hist.length - 1], hist: st.hist.slice(0, -1) } : { screen: 'inicio' }); }
+  say(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  fmt(v) { return 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  fmt0(v) { return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+  num(s) { const n = parseFloat(String(s).replace(/\./g, '').replace(',', '.')); return isNaN(n) ? 0 : n; }
+  cat(n) { return Component.CATS.find(c => c.n === n); }
+  chip(on) { return on ? { bg: 'var(--ink)', fg: 'var(--bg)', bd: 'var(--ink)' } : { bg: 'transparent', fg: 'var(--ink)', bd: 'var(--ln)' }; }
+  txView(t) {
+    const c = t.c && this.cat(t.c);
+    return { e: c ? c.e : '❔', d: t.d, c: t.c || 'Sem categoria', when: t.when,
+      amt: (t.v < 0 ? '- ' : '+ ') + this.fmt(t.v), color: t.v < 0 ? 'var(--ink)' : 'var(--pos)',
+      tile: c ? c.c + '2E' : 'var(--sf2)', catColor: t.c ? 'var(--mut)' : 'var(--warn)', open: () => this.go('novaTx') };
+  }
+  goalView(g, i) {
+    const pct = Math.min(100, g.s / g.t * 100);
+    return { e: g.e, n: g.n, d: g.d, w: pct + '%', pctLabel: Math.round(pct) + '%',
+      line: this.fmt0(g.s) + ' / ' + this.fmt0(g.t) + (g.until ? ' · até ' + g.until : ''),
+      short: this.fmt0(g.s) + ' de ' + this.fmt0(g.t),
+      open: () => { this.setState({ goalSel: i, guardar: '' }); this.go('meta'); } };
+  }
+  renderVals() {
+    const s = this.state, sc = s.screen;
+    const names = ['login','cadastro','inicio','transacoes','metas','perfil','novaTx','novaMeta','meta','importar','categorizacao','sugestao','conquistas','renda','categorias','historico'];
+    const is = {}; names.forEach(n => is[n] = sc === n);
+    const nav = {}; names.forEach(n => nav[n] = () => this.go(n));
+    ['inicio','transacoes','metas','perfil'].forEach(n => nav['t' + n[0].toUpperCase() + n.slice(1)] = () => this.tab(n));
+    nav.logout = () => this.tab('login');
+    const spent = 252.5 + s.extra, saldo = 500 - spent, pct = Math.min(100, spent / 500 * 100);
+    const sAbs = Math.abs(saldo), int = Math.floor(sAbs), cents = String(Math.round((sAbs - int) * 100)).padStart(2, '0');
+    const tabDef = (k, label) => ({ label, go: () => this.tab(k), c: sc === k ? 'var(--ink)' : 'var(--mut)', fw: sc === k ? '800' : '600', o: sc === k ? 1 : 0 });
+    const days = [['SEG','07'],['TER','08'],['QUA','09'],['QUI','10'],['SEX','11'],['SÁB','12'],['DOM','13']].map(([l, n], i) => {
+      if (i === 2) return { l, n, bg: 'var(--ink)', c: 'var(--bg)', b: '1.5px solid var(--ink)' };
+      if (i === 4) return { l, n, bg: 'transparent', c: 'var(--acTx)', b: '1.5px solid var(--acTx)' };
+      return i < 2 ? { l, n, bg: 'var(--sf2)', c: 'var(--mut)', b: '1.5px solid transparent' } : { l, n, bg: 'transparent', c: 'var(--ink)', b: '1.5px solid var(--ln)' };
+    });
+    const f = s.filter;
+    const list = s.txs.filter(t => f === 'todas' || (f === 'despesas' && t.v < 0) || (f === 'receitas' && t.v > 0) || (f === 'semcat' && !t.c));
+    const weeks = ['Semana 07 — 13 Dez', 'Semana 30 Nov — 06 Dez', 'Semana 23 — 29 Nov', 'Semana 16 — 22 Nov'];
+    const g = s.goals[Math.min(s.goalSel, s.goals.length - 1)] || s.goals[0] || { e:'🎯', n:'Meta', d:'', s:0, t:1 };
+    const gv = this.goalView(g, s.goalSel);
+    const pendingN = s.rows.filter(r => !r.c).length;
+    const T = Component.T.a;
+    const emojisM = ['✈️','💻','🎮','🏠','🚗','📚','💍','🎸'];
+    const emojisC = ['🏋️','☕','🎮','🎵','💄','✂️','🍺','🎁','👶','🌱','🛠️','📦','💻','🚲','⚽','🏷️'];
+    const colorsC = ['#FF7A59','#F5B83D','#3CCB8F','#3BA6FF','#9B7BFF','#FF5FA2','#2FBF8F','#9AA0A6'];
+    const histW = [
+      {l:'07 Dez — 13 Dez',st:'Esta semana',v:spent,cur:true},{l:'30 Nov — 06 Dez',st:'No controle',v:420},{l:'23 Nov — 29 Nov',st:'Estourou',v:538.40},{l:'16 Nov — 22 Nov',st:'No controle',v:355.10},{l:'09 Nov — 15 Nov',st:'No controle',v:461},{l:'02 Nov — 08 Nov',st:'No controle',v:330}
+    ];
+    return {
+      rootRef: this.rootRef, is, nav, back: () => this.back(),
+      forgot: () => this.say('Enviamos um link para seu e-mail'),
+      toast: s.toast, hasToast: !!s.toast,
+      showTabs: ['inicio','transacoes','metas','perfil'].includes(sc),
+      tabsL: [tabDef('inicio','Início'), tabDef('transacoes','Transações')],
+      tabsR: [tabDef('metas','Metas'), tabDef('perfil','Perfil')],
+      days,
+      home: { saldoInt: (saldo < 0 ? '-' : '') + int.toLocaleString('pt-BR'), cents, spent: this.fmt(spent), pct: pct + '%', pctLabel: pct.toFixed(1).replace('.', ',') + '% usado',
+        recent: s.txs.slice(0, 3).map(t => this.txView(t)), goals: s.goals.slice(0, 2).map((x, i) => this.goalView(x, i)) },
+      tx: {
+        weekLabel: weeks[s.week], nextOp: s.week === 0 ? 0.35 : 1,
+        prev: () => this.setState({ week: Math.min(weeks.length - 1, s.week + 1) }),
+        next: () => this.setState({ week: Math.max(0, s.week - 1) }),
+        chips: [['todas','Todas'],['despesas','Despesas'],['receitas','Receitas'],['semcat','Sem categoria']].map(([k, label]) => ({ label, ...this.chip(f === k), pick: () => this.setState({ filter: k }) })),
+        list: list.map(t => this.txView(t)), empty: list.length === 0,
+        inTotal: this.fmt(s.txs.filter(t => t.v > 0).reduce((a, t) => a + t.v, 0)),
+        outTotal: this.fmt(s.txs.filter(t => t.v < 0).reduce((a, t) => a + t.v, 0))
+      },
+      goals: { active: s.goals.map((x, i) => this.goalView(x, i)) },
+      profile: [
+        {e:'💳',n:'Renda semanal',v:'R$ 500,00',k:'renda'},{e:'🏷️',n:'Categorias personalizadas',v:'',k:'categorias'},{e:'🏆',n:'Conquistas',v:'4/12',k:'conquistas'},{e:'📊',n:'Histórico de semanas',v:'',k:'historico'},{e:'🔔',n:'Notificações',v:'Em breve'},{e:'🌙',n:'Tema escuro',v:'Em breve'},{e:'🔒',n:'Alterar senha',v:'Em breve'}
+      ].map(p => ({ ...p, op: p.k ? 1 : 0.55, go: p.k ? () => this.go(p.k) : () => this.say('Disponível em breve') })),
+      nt: {
+        seg: [['d','Despesa'],['r','Receita']].map(([k, label]) => ({ label, bg: s.tipo === k ? 'var(--ink)' : 'transparent', fg: s.tipo === k ? 'var(--bg)' : 'var(--mut)', pick: () => this.setState({ tipo: k }) })),
+        cats: Component.CATS.map((c, i) => ({ label: c.e + ' ' + c.n, ...this.chip(s.cat === i), pick: () => this.setState({ cat: s.cat === i ? -1 : i }) })),
+        valor: s.valor, desc: s.desc,
+        onValor: e => this.setState({ valor: e.target.value }), onDesc: e => this.setState({ desc: e.target.value }),
+        save: () => {
+          const v = this.num(s.valor);
+          if (!v) { this.say('Informe o valor da transação'); return; }
+          const c = s.cat >= 0 ? Component.CATS[s.cat].n : null;
+          const tx = { d: s.desc || (s.tipo === 'd' ? 'Nova despesa' : 'Nova receita'), c, v: s.tipo === 'd' ? -v : v, when: 'Hoje' };
+          this.setState({ txs: [tx, ...s.txs], extra: s.extra + (s.tipo === 'd' ? v : 0), valor: '', desc: '', cat: -1, screen: 'inicio', hist: [] });
+          this.say('Transação salva');
+        }
+      },
+      nm: {
+        sel: emojisM[s.mEmoji],
+        emojis: emojisM.map((e, i) => ({ e, bg: s.mEmoji === i ? 'var(--sf2)' : 'transparent', bd: s.mEmoji === i ? 'var(--ink)' : 'transparent', pick: () => this.setState({ mEmoji: i }) })),
+        name: s.mName, valor: s.mValor,
+        onName: e => this.setState({ mName: e.target.value }), onValor: e => this.setState({ mValor: e.target.value }),
+        noDate: !s.mDate, showDate: s.mDate, toggleDate: () => this.setState({ mDate: true }),
+        create: () => {
+          const t = this.num(s.mValor) || 1000;
+          this.setState({ goals: [...s.goals, { e: emojisM[s.mEmoji], n: s.mName || 'Nova meta', d: 'Criada agora', s: 0, t }], mName: '', mValor: '', mDate: false, screen: 'metas', hist: [] });
+          this.say('Meta criada');
+        }
+      },
+      g: { ...gv, saved: this.fmt(g.s), target: this.fmt(g.t), left: this.fmt(Math.max(0, g.t - g.s)), hasPlan: !!g.date, noPlan: !g.date, date: g.date, weeks: g.weeks, perWeek: g.weeks ? this.fmt((g.t - g.s) / g.weeks) : '' },
+      guardar: {
+        value: s.guardar, onChange: e => this.setState({ guardar: e.target.value }),
+        go: () => {
+          const v = this.num(s.guardar); if (!v) { this.say('Informe quanto guardar'); return; }
+          const goals = s.goals.map((x, i) => i === s.goalSel ? { ...x, s: Math.min(x.t, x.s + v) } : x);
+          this.setState({ goals, extra: s.extra + v, guardar: '' }); this.say(this.fmt(v) + ' guardado na meta');
+        },
+        del: () => { this.setState({ goals: s.goals.filter((_, i) => i !== s.goalSel), goalSel: 0, screen: 'metas', hist: [] }); this.say('Meta apagada'); }
+      },
+      imp: {
+        label: s.importing ? 'Processando extrato…' : 'Toque para selecionar arquivo',
+        pick: () => { if (s.importing) return; this.setState({ importing: true }); clearTimeout(this._t2); this._t2 = setTimeout(() => { this.setState({ importing: false }); this.say('Extrato processado'); }, 1200); },
+        track: s.cc ? 'var(--ac)' : 'var(--sf2)', knob: s.cc ? 'flex-end' : 'flex-start', toggle: () => this.setState({ cc: !s.cc }),
+        steps: ['Exporte o extrato do seu banco (OFX ou CSV)','Selecione o arquivo aqui','O SextouIA categoriza automaticamente seus gastos','Revise as categorias na lista de transações'].map((t, i) => ({ n: i + 1, t }))
+      },
+      cz: {
+        pending: pendingN, autoOp: pendingN ? 1 : 0.5,
+        rows: s.rows.map((r, i) => {
+          const c = r.c && this.cat(r.c);
+          return { d: r.d, amt: '- ' + this.fmt(r.v), sep: i < s.rows.length - 1 ? '1px solid var(--ln)' : '0',
+            cat: c ? c.e + ' ' + c.n : 'Não identificado — toque para categorizar', catColor: c ? 'var(--mut)' : 'var(--warn)',
+            src: { ia: 'IA', regra: 'REGRA', voce: 'VOCÊ' }[r.src] || 'PENDENTE', srcColor: { ia: 'var(--ai)', regra: 'var(--mut)', voce: 'var(--acTx)' }[r.src] || 'var(--warn)',
+            isOpen: s.openRow === i, toggle: () => this.setState({ openRow: s.openRow === i ? -1 : i }),
+            chips: Component.CATS.slice(0, 9).map(k => ({ label: k.e + ' ' + k.n, pick: () => this.setState({ rows: s.rows.map((x, j) => j === i ? { ...x, c: k.n, src: 'voce' } : x), openRow: -1 }) })) };
+        }),
+        auto: () => { if (!pendingN) return; this.setState({ rows: s.rows.map(x => x.c ? x : { ...x, c: 'Outros', src: 'ia' }) }); this.say('Pendentes categorizadas pela IA'); },
+        confirm: () => { this.setState({ screen: 'transacoes', hist: [] }); this.say('Categorias confirmadas'); }
+      },
+      sg: {
+        ready: !s.analyzing, analyzing: s.analyzing, fbOpen: !s.fb, hasMsg: !!s.fb,
+        msg: s.fb === 'u' ? '👍 Você marcou esta análise como útil. Valeu pelo retorno!' : '👎 Você marcou esta análise como não útil. Valeu pelo retorno!',
+        up: () => this.setState({ fb: 'u' }), down: () => this.setState({ fb: 'n' }),
+        regen: () => { this.setState({ analyzing: true, fb: '' }); clearTimeout(this._t3); this._t3 = setTimeout(() => this.setState({ analyzing: false }), 1400); },
+        tips: [
+          { n: 1, t: 'Cozinhe no fim de semana.', d: 'Duas marmitas no domingo cobrem os almoços de segunda e terça.' },
+          { n: 2, t: 'Revise as assinaturas.', d: 'Netflix e Spotify juntos custam R$ 61,80 por mês.' },
+          { n: 3, t: 'Combine caronas.', d: 'Duas corridas de Uber a menos rendem uns R$ 37.' }
+        ]
+      },
+      ach: {
+        unlocked: [{e:'🔥',n:'Semana no controle',d:'Não ultrapassou o orçamento'},{e:'📊',n:'Primeiro extrato',d:'Importou seu 1º extrato'},{e:'🎯',n:'Focado',d:'Criou sua primeira meta'},{e:'🏆',n:'Meta cumprida!',d:'Completou a meta “Fone Bluetooth”'}],
+        locked: [
+          {e:'🔥',n:'Streak 4 semanas',d:'4 semanas seguidas sem estourar',p:'2 de 4 semanas',x:.5},{e:'💰',n:'Poupador',d:'Economize R$ 500 no total',p:'R$ 310,00 de R$ 500',x:.62},{e:'🧠',n:'Conselheiro',d:'Leia 10 dicas da IA',p:'6 de 10 dicas',x:.6},{e:'⚡',n:'Tudo em ordem',d:'Nenhuma transação sem categoria',p:'3 sem categoria',x:0},{e:'🏆',n:'3 metas cumpridas',d:'Complete 3 metas',p:'1 de 3 metas',x:.333},{e:'📈',n:'Investidor',d:'Guarde R$ 1.000 em metas',p:'R$ 650,00 de R$ 1.000',x:.65},{e:'🌟',n:'Streak 12 semanas',d:'3 meses no controle!',p:'2 de 12 semanas',x:.167},{e:'👑',n:'Mestre Financeiro',d:'Desbloqueie todas',p:'4 de 11 conquistas',x:.364}
+        ].map(a => ({ ...a, w: (a.x * 100) + '%' }))
+      },
+      saveRenda: () => { this.back(); this.say('Renda semanal atualizada'); },
+      cat: {
+        sel: emojisC[s.ncEmoji], tile: colorsC[s.ncColor] + '33', name: s.ncName, onName: e => this.setState({ ncName: e.target.value }),
+        emojis: emojisC.map((e, i) => ({ e, bg: s.ncEmoji === i ? 'var(--sf2)' : 'transparent', bd: s.ncEmoji === i ? 'var(--ink)' : 'transparent', pick: () => this.setState({ ncEmoji: i }) })),
+        colors: colorsC.map((c, i) => ({ c, ring: s.ncColor === i ? '0 0 0 2px ' + T.sf + ', 0 0 0 4px ' + T.ink : 'none', pick: () => this.setState({ ncColor: i }) })),
+        create: () => { if (!s.ncName.trim()) { this.say('Dê um nome à categoria'); return; } this.setState({ mine: [...s.mine, { e: emojisC[s.ncEmoji], n: s.ncName.trim(), c: colorsC[s.ncColor] }], ncName: '' }); this.say('Categoria criada'); },
+        mine: s.mine.map(m => ({ ...m, tile: m.c + '2E' })),
+        defaults: Component.CATS.map(c => ({ label: c.e + ' ' + c.n }))
+      },
+      hist: {
+        bars: histW.slice().reverse().map(w => ({ l: w.l.slice(0, 6), h: Math.min(100, w.v / 600 * 100) + '%', c: w.cur ? 'var(--ac)' : w.v > 500 ? 'var(--neg)' : 'var(--ink)' })),
+        weeks: histW.map((w, i) => ({ l: w.l, st: w.st === 'Esta semana' ? 'Esta semana' : w.v > 500 ? 'Estourou' : 'No controle',
+          sc: w.cur ? 'var(--acTx)' : w.v > 500 ? 'var(--neg)' : 'var(--pos)', sep: i < histW.length - 1 ? '1px solid var(--ln)' : '0',
+          line: this.fmt(w.v) + ' de R$ 500,00' + (!w.cur && w.v <= 500 ? ' · sobrou ' + this.fmt(500 - w.v) : '') }))
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
