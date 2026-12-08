@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SextouIA.Application.Achievements;
+using SextouIA.Application.Admin;
 using SextouIA.Application.AI;
 using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
@@ -51,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<ISuggestionRepository, SuggestionRepository>();
         services.AddScoped<IAchievementRepository, AchievementRepository>();
+        services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddSingleton<IDateProvider>(new DateProvider(timeZoneId));

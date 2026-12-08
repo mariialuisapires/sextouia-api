@@ -127,6 +127,10 @@ Endpoints (todos exceto auth exigem JWT):
 | POST | /api/suggestions/generate | Gera sugestões com a IA |
 | PATCH | /api/suggestions/{id}/feedback | Útil / não útil (vale para o lote) |
 | POST | /api/suggestions/{id}/read | Marca a análise como lida (conquista Conselheiro) |
+| GET | /api/admin/me, /api/admin/users | Painel admin: confere o acesso e lista contas com resumo de uso (só `Admin:Emails`) |
+| PUT, PATCH, DELETE | /api/admin/users/{id} (+ `/password`, `/active`) | Editar nome/e-mail/renda, trocar senha, desativar/reativar, excluir |
+
+Painel admin: página estática em `backend/src/SextouIA.API/wwwroot/admin` servida em `/admin` (HTML/CSS/JS puros, visual Noite). Admin = e-mail do token presente em `Admin:Emails` (user-secrets `Admin:Emails:0` no Mac, `Admin__Emails__0` no Render; nunca no `appsettings.json`, o repositório é público), conferido a cada requisição (`AdminAuthorizationHandler`). Regras em `AdminService`: ninguém exclui nem desativa a própria conta; e-mail único; renda nova vale para a semana atual. Excluir usa o `ON DELETE CASCADE` do banco. O `OnTokenValidated` do JWT recusa token de conta inexistente ou desativada (o app já desloga no 401); troca de senha não invalida tokens já emitidos.
 
 ## Mobile (repo `sextouia-app`, pasta `~/Downloads/sextouia-app`)
 

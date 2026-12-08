@@ -3,11 +3,13 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using SextouIA.API.Auth;
 using SextouIA.API.Errors;
 using SextouIA.Application.Achievements;
+using SextouIA.Application.Admin;
 using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Categorization;
@@ -57,6 +59,7 @@ builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<CategorizationService>();
 builder.Services.AddScoped<SuggestionService>();
 builder.Services.AddScoped<AchievementService>();
+builder.Services.AddScoped<AdminService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -74,11 +77,28 @@ builder.Services
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1),
         };
+
+        // Conta excluída ou desativada (painel admin) perde o acesso na hora, sem esperar o token de 7 dias vencer.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var sub = context.Principal?.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+                var db = context.HttpContext.RequestServices.GetRequiredService<SextouIA.Infrastructure.Persistence.AppDbContext>();
+                var active = Guid.TryParse(sub, out var userId)
+                    && await db.Users.AsNoTracking().AnyAsync(u => u.Id == userId && u.IsActive, context.HttpContext.RequestAborted);
+                if (!active) context.Fail("Conta inexistente ou desativada.");
+            },
+        };
     });
 
 // Toda rota exige JWT, exceto as marcadas com [AllowAnonymous] (auth).
+// Painel admin (/admin): só os e-mails de Admin:Emails (user-secrets em dev, Admin__Emails__0 no Render).
 builder.Services.AddAuthorizationBuilder()
-    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+    .AddPolicy(AdminOptions.Policy, policy => policy.RequireAuthenticatedUser().AddRequirements(new AdminRequirement()));
+builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection(AdminOptions.SectionName));
+builder.Services.AddSingleton<IAuthorizationHandler, AdminAuthorizationHandler>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
@@ -101,6 +121,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
 }
+
+// Página do painel admin (wwwroot/admin), pública; os dados vêm de /api/admin/*, que exige token de admin.
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

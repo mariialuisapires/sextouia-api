@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using SextouIA.Application.Admin;
 using SextouIA.Application.Auth;
 using SextouIA.Application.Budgets;
 using SextouIA.Application.Goals;
@@ -43,6 +44,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         services.AddScoped<IUserBudgetUpdater>(sp => sp.GetRequiredService<BudgetService>());
         services.AddScoped<TransactionService>();
         services.AddScoped<GoalService>();
+        services.AddScoped<AdminService>();
         Services = services.BuildServiceProvider();
     }
 

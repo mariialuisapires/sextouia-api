@@ -23,6 +23,7 @@ A pessoa informa a renda semanal; cada semana (segunda a domingo) vira um orçam
 | Metas | Metas com emoji e prazo, plano "quanto guardar por semana", aportes que descontam da semana |
 | Conquistas | 12 conquistas (sequência de semanas, economia, metas, marcos) |
 | Perfil | Renda semanal, categorias personalizadas, histórico, conquistas |
+| Painel admin | Página web em `/admin` para listar contas, editar dados, trocar senha, desativar e excluir |
 
 ## Stack e arquitetura
 
@@ -79,16 +80,26 @@ read -s "KEY?Chave da Anthropic: " && dotnet user-secrets set "AI:ApiKey" "$KEY"
 
 As descrições das transações (que podem conter nomes de pessoas, em PIX) são enviadas à Anthropic para categorização.
 
+### Painel admin (opcional)
+
+Página web servida pela própria API em `http://localhost:5080/admin` (no Render, `https://<seu-servico>.onrender.com/admin`). Entra-se com uma conta normal do app, mas só os e-mails listados em `Admin:Emails` têm acesso; sem nenhum e-mail configurado, o painel fica desligado.
+
+```bash
+dotnet user-secrets set "Admin:Emails:0" "seu-email@exemplo.com" --project backend/src/SextouIA.API
+```
+
+Lista as contas com um resumo de uso (cadastro, transações, metas, última atividade) e permite editar nome, e-mail e renda, trocar a senha, desativar/reativar e excluir. Ninguém exclui nem desativa a própria conta pelo painel. Conta desativada ou excluída perde o acesso na hora (o token deixa de valer); a troca de senha não derruba quem já está logado, que continua até o acesso vencer (7 dias). Cada alteração fica registrada no log da API.
+
 ## Testes
 
 ```bash
 cd backend
-dotnet test                                   # tudo: 139 unitários + 3 de integração (precisa do Docker aberto)
+dotnet test                                   # tudo: 155 unitários + 5 de integração (precisa do Docker aberto)
 dotnet test tests/SextouIA.Tests              # só os unitários, sem Docker
 dotnet test --collect:"XPlat Code Coverage"   # com cobertura
 ```
 
-Os testes de integração (`tests/SextouIA.IntegrationTests`) sobem um PostgreSQL 16 descartável com Testcontainers, rodam o `database/01_sextouia_database.sql` (com os triggers) e disparam aportes simultâneos na mesma meta. Eles conferem que o valor guardado na meta bate com a soma das despesas de aporte e com o gasto da semana. Sem o bloqueio da linha da meta (`SELECT ... FOR UPDATE` em `GoalRepository.GetForUpdateAsync`), 10 aportes simultâneos de R$ 5 descontavam R$ 50 da semana, mas a meta ficava com R$ 15.
+Os testes de integração (`tests/SextouIA.IntegrationTests`) sobem um PostgreSQL 16 descartável com Testcontainers, rodam o `database/01_sextouia_database.sql` (com os triggers) e disparam aportes simultâneos na mesma meta. Eles conferem que o valor guardado na meta bate com a soma das despesas de aporte e com o gasto da semana. Sem o bloqueio da linha da meta (`SELECT ... FOR UPDATE` em `GoalRepository.GetForUpdateAsync`), 10 aportes simultâneos de R$ 5 descontavam R$ 50 da semana, mas a meta ficava com R$ 15. Também conferem que excluir uma conta pelo painel admin apaga todos os dados dela em cascata e mantém as outras contas.
 
 Cobertura de linhas: Domain ~93%, Application ~92%. Entre os testes: semana de segunda a domingo (`WeekTests`), categorizador (`RuleBasedCategorizerTests`, `AiCategorizerTests`), conclusão de metas (`GoalTests`), leitores OFX/CSV, importação sem duplicar, sugestões e regras das conquistas. A Infrastructure tem cobertura menor porque os repositórios foram testados contra o PostgreSQL real e o `LLMService` chama a API da Anthropic.
 
@@ -113,6 +124,7 @@ Use contas **pessoais** nos dois serviços. Custos: planos gratuitos.
 3. Preencha `ConnectionStrings__DefaultConnection` com a string do passo anterior. A `Jwt__Key` é gerada pelo Render.
 4. Ao terminar, teste `https://<seu-servico>.onrender.com/health` → `{"status":"ok"}`.
 5. (Opcional) IA: adicione `AI__ApiKey` nas variáveis do serviço.
+6. (Opcional) Painel admin: adicione `Admin__Emails__0` com o seu e-mail e acesse `/admin`.
 
 No plano gratuito, o serviço "dorme" após 15 minutos sem uso e leva até ~1 minuto para acordar. O app chama `/health` ao abrir para acordá-lo e espera até 60 segundos.
 

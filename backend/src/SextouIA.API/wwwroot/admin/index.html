@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>SextouIA · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Entrar -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" novalidate>
+      <p class="brand">Sextou<span class="brand-ia">IA</span> <span class="brand-admin">Admin</span></p>
+      <h1>Administrar contas</h1>
+      <p class="muted">Entre com uma conta do app que esteja em <code>Admin:Emails</code>.</p>
+      <label class="field">
+        <span>E-mail</span>
+        <input id="login-email" type="email" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Senha</span>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <!-- Painel -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <p class="brand">Sextou<span class="brand-ia">IA</span> <span class="brand-admin">Admin</span></p>
+      <div class="topbar-right">
+        <span id="admin-email" class="muted"></span>
+        <button id="logout" class="btn btn-ghost" type="button">Sair</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="title-row">
+        <h1>Contas</h1>
+        <input id="search" class="search" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar por nome ou e-mail">
+      </div>
+
+      <section class="stats" aria-label="Resumo">
+        <div class="stat"><p class="stat-num" id="stat-total">–</p><p class="stat-label">contas</p></div>
+        <div class="stat"><p class="stat-num" id="stat-active">–</p><p class="stat-label">ativas</p></div>
+        <div class="stat"><p class="stat-num" id="stat-inactive">–</p><p class="stat-label">desativadas</p></div>
+        <div class="stat"><p class="stat-num" id="stat-new">–</p><p class="stat-label">novas nos últimos 7 dias</p></div>
+      </section>
+
+      <section class="card table-card">
+        <table class="users">
+          <thead>
+            <tr>
+              <th>Conta</th>
+              <th class="num">Renda semanal</th>
+              <th>Cadastro</th>
+              <th class="num">Transações</th>
+              <th class="num">Metas</th>
+              <th>Última atividade</th>
+              <th>Status</th>
+              <th class="actions-h"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Editar dados -->
+  <dialog id="edit-dialog" class="dialog">
+    <form id="edit-form" method="dialog" novalidate>
+      <h2>Editar conta</h2>
+      <label class="field"><span>Nome</span><input id="edit-name" maxlength="100" required></label>
+      <label class="field"><span>E-mail</span><input id="edit-email" type="email" maxlength="255" required></label>
+      <label class="field">
+        <span>Renda semanal (R$)</span>
+        <input id="edit-income" inputmode="decimal" required>
+        <small class="muted">A renda nova vale para a semana atual; semanas encerradas não mudam.</small>
+      </label>
+      <p class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Trocar senha -->
+  <dialog id="password-dialog" class="dialog">
+    <form id="password-form" method="dialog" novalidate>
+      <h2>Trocar senha</h2>
+      <p class="muted" data-who></p>
+      <label class="field"><span>Nova senha</span><input id="password-new" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <label class="field"><span>Repita a nova senha</span><input id="password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <label class="check"><input id="password-show" type="checkbox"> Mostrar senha</label>
+      <small class="muted">Mínimo de 8 caracteres. Quem já estiver logado no celular continua logado até o acesso vencer (7 dias).</small>
+      <p class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Trocar senha</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Desativar -->
+  <dialog id="deactivate-dialog" class="dialog">
+    <form id="deactivate-form" method="dialog">
+      <h2>Desativar conta?</h2>
+      <p data-who></p>
+      <p class="muted">A pessoa não consegue entrar nem usar o app (o acesso cai na hora). Os dados ficam guardados e você pode reativar depois.</p>
+      <p class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+        <button class="btn btn-warn" type="submit">Desativar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Excluir -->
+  <dialog id="delete-dialog" class="dialog">
+    <form id="delete-form" method="dialog" novalidate>
+      <h2>Excluir conta?</h2>
+      <p data-who></p>
+      <p class="danger-box">Apaga a conta e <b>todos</b> os dados dela: transações, semanas, metas, conquistas, sugestões e categorias personalizadas. <b>Não tem volta.</b></p>
+      <label class="field">
+        <span>Para confirmar, digite o e-mail da conta</span>
+        <input id="delete-confirm" type="email" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+        <button id="delete-submit" class="btn btn-danger" type="submit" disabled>Excluir para sempre</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
