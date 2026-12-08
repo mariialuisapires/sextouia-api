@@ -76,7 +76,10 @@ public class RuleBasedCategorizer : ICategorizer
         return Task.FromResult<IReadOnlyList<CategorySuggestion>>(suggestions);
     }
 
-    /// <summary>Nome da categoria sugerida, ou null se nenhuma regra bater.</summary>
+    /// <summary>
+    /// Nome da categoria sugerida. Despesa sem regra fica pendente (null); receita sem regra vira
+    /// "Outros" ("Outra entrada" no app), porque toda entrada tem uma das 4 origens.
+    /// </summary>
     public static string? Match(string description, TransactionType type)
     {
         var text = " " + StatementText.Normalize(description).Replace('*', ' ') + " ";
@@ -85,7 +88,7 @@ public class RuleBasedCategorizer : ICategorizer
         {
             if (pattern.IsMatch(text)) return category;
         }
-        return null;
+        return type == TransactionType.Income ? IncomeOrigins.Fallback : null;
     }
 
     private static (string, Regex)[] Compile((string Category, string[] Keywords)[] rules) =>

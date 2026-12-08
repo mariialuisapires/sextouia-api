@@ -62,6 +62,46 @@ public class AiCategorizerTests
     }
 
     [Fact]
+    public async Task Receita_SoAceitaOrigemDeReceita()
+    {
+        // A IA chutou uma categoria de gasto para uma receita: é descartada e as regras dão "Outros".
+        var outros = new Category { Id = Guid.NewGuid(), Name = "Outros", IsActive = true, IsDefault = true };
+        var bolsa = new CategorizationItem(Guid.NewGuid(), "BOLSA ESTAGIO CIEE", TransactionType.Income);
+        _ai.OnCategorize = _ => [new AiCategorization(bolsa.TransactionId, "Lazer", 0.9m)];
+
+        var result = await Categorizer.SuggestAsync([bolsa], [.. Categorias, outros]);
+
+        var s = Assert.Single(result);
+        Assert.Equal(outros.Id, s.CategoryId);
+        Assert.Equal(CategorySuggestion.Rules, s.Source);
+    }
+
+    [Fact]
+    public async Task Receita_ComOrigemDaIA_EAceita()
+    {
+        var salario = new Category { Id = Guid.NewGuid(), Name = "Salário", IsActive = true, IsDefault = true };
+        var bolsa = new CategorizationItem(Guid.NewGuid(), "BOLSA ESTAGIO CIEE", TransactionType.Income);
+        _ai.OnCategorize = _ => [new AiCategorization(bolsa.TransactionId, "Salário", 0.8m)];
+
+        var result = await Categorizer.SuggestAsync([bolsa], [.. Categorias, salario]);
+
+        var s = Assert.Single(result);
+        Assert.Equal(salario.Id, s.CategoryId);
+        Assert.Equal(CategorySuggestion.Ai, s.Source);
+    }
+
+    [Fact]
+    public async Task Despesa_NuncaViraSalario()
+    {
+        var salario = new Category { Id = Guid.NewGuid(), Name = "Salário", IsActive = true, IsDefault = true };
+        _ai.OnCategorize = _ => [new AiCategorization(Pix.TransactionId, "Salário", 0.9m)];
+
+        var result = await Categorizer.SuggestAsync([Pix], [.. Categorias, salario]);
+
+        Assert.Empty(result); // PIX enviado sem pista continua pendente
+    }
+
+    [Fact]
     public async Task IAFalhando_UsaSoAsRegras()
     {
         _ai.OnCategorize = null; // lança AIUnavailableException

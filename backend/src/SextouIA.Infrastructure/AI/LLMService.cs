@@ -49,7 +49,9 @@ public sealed class LLMService : IAIService
         Você classifica transações de extratos bancários brasileiros nas categorias de um app de finanças pessoais.
 
         Para cada transação, escolha exatamente uma categoria da lista recebida, usando a descrição (nome do estabelecimento, tipo de operação, abreviações comuns de extrato) e se é despesa ou receita.
-        Use "Indefinido" quando a descrição não permitir saber, por exemplo um PIX ou TED para uma pessoa sem outra pista. É melhor deixar pendente do que chutar: a pessoa revisa depois.
+        Receita (dinheiro que entrou) não é gasto: use só Salário (pagamento do trabalho: salário, bolsa de estágio, pró-labore), Freelance (um serviço que a pessoa fez), Investimentos (rendimentos, juros, resgates, dividendos) ou Outros (PIX recebido de uma pessoa, venda, presente, reembolso, estorno). Na dúvida, uma receita é Outros, nunca "Indefinido".
+        Despesa nunca é Salário nem Freelance.
+        Para despesas, use "Indefinido" quando a descrição não permitir saber, por exemplo um PIX ou TED para uma pessoa sem outra pista. É melhor deixar pendente do que chutar: a pessoa revisa depois.
         Em confidence, informe de 0 a 1 o quanto você tem certeza.
         Devolva um resultado para cada índice recebido.
         """;
@@ -105,7 +107,10 @@ public sealed class LLMService : IAIService
             foreach (var r in answer.Results)
             {
                 if (r.Index < 0 || r.Index >= chunk.Length || r.Category == Undefined) continue;
-                result.Add(new AiCategorization(chunk[r.Index].TransactionId, r.Category, Math.Clamp(r.Confidence, 0m, 1m)));
+                var item = chunk[r.Index];
+                // Receita só com origem de receita, despesa sem Salário/Freelance; o resto vai para as regras.
+                if (!IncomeOrigins.Fits(r.Category, item.Type)) continue;
+                result.Add(new AiCategorization(item.TransactionId, r.Category, Math.Clamp(r.Confidence, 0m, 1m)));
             }
         }
 

@@ -343,10 +343,14 @@ public class RuleBasedCategorizerTests
         Assert.Equal(categoria, RuleBasedCategorizer.Match(descricao, TransactionType.Income));
     }
 
-    [Fact]
-    public void Receita_DeIfood_NaoViraAlimentacao()
+    [Theory]
+    [InlineData("Estorno IFOOD")]               // não vira Alimentação
+    [InlineData("PIX RECEBIDO - JOAO PEDRO S")]
+    [InlineData("TED 123456")]
+    public void Receita_SemRegra_ViraOutraEntrada(string descricao)
     {
-        Assert.Null(RuleBasedCategorizer.Match("Estorno IFOOD", TransactionType.Income));
+        // Toda receita tem uma das 4 origens; sem pista, é "Outros" ("Outra entrada" no app).
+        Assert.Equal("Outros", RuleBasedCategorizer.Match(descricao, TransactionType.Income));
     }
 }
 

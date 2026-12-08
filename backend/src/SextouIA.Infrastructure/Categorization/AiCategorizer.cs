@@ -29,10 +29,15 @@ public sealed class AiCategorizer(IAIService ai, RuleBasedCategorizer rules, ILo
 
             try
             {
+                var typeOf = items.ToDictionary(i => i.TransactionId, i => i.Type);
                 var answers = await ai.CategorizeAsync(items, byName.Keys.ToList(), cancellationToken);
                 foreach (var a in answers)
                 {
-                    if (a.Confidence >= MinConfidence && byName.TryGetValue(a.CategoryName, out var categoryId))
+                    // Receita só cai numa origem (Salário, Freelance, Investimentos, Outros); despesa, nunca em Salário/Freelance.
+                    if (a.Confidence >= MinConfidence
+                        && typeOf.TryGetValue(a.TransactionId, out var type)
+                        && IncomeOrigins.Fits(a.CategoryName, type)
+                        && byName.TryGetValue(a.CategoryName, out var categoryId))
                         chosen[a.TransactionId] = new CategorySuggestion(a.TransactionId, categoryId, CategorySuggestion.Ai);
                 }
             }
