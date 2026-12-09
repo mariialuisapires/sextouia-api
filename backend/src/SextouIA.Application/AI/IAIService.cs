@@ -21,7 +21,8 @@ public interface IAIService
     Task<WeeklyAdvice> GenerateWeeklyAdviceAsync(WeeklySnapshot snapshot, CancellationToken cancellationToken = default);
 }
 
-public record AiCategorization(Guid TransactionId, string CategoryName, decimal Confidence);
+/// <param name="Reason">O que na descrição levou à categoria, em poucas palavras.</param>
+public record AiCategorization(Guid TransactionId, string CategoryName, decimal Confidence, string? Reason = null);
 
 public record AdviceItem(string Title, string Text);
 

@@ -38,7 +38,7 @@ public sealed class AiCategorizer(IAIService ai, RuleBasedCategorizer rules, ILo
                         && typeOf.TryGetValue(a.TransactionId, out var type)
                         && IncomeOrigins.Fits(a.CategoryName, type)
                         && byName.TryGetValue(a.CategoryName, out var categoryId))
-                        chosen[a.TransactionId] = new CategorySuggestion(a.TransactionId, categoryId, CategorySuggestion.Ai);
+                        chosen[a.TransactionId] = new CategorySuggestion(a.TransactionId, categoryId, CategorySuggestion.Ai, a.Reason);
                 }
             }
             catch (AIUnavailableException ex)

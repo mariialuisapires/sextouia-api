@@ -18,6 +18,12 @@ public class Transaction
     public TransactionType Type { get; set; }
     public TransactionSource Source { get; set; } = TransactionSource.Manual;
     public bool IsCategorized { get; set; }
+
+    /// <summary>Quem escolheu a categoria automaticamente: "ai" ou "rules". Null quando a pessoa escolheu.</summary>
+    public string? CategorySource { get; set; }
+
+    /// <summary>Em que a IA ou a regra se baseou (ex.: "Contém “ifood”"). Null quando a pessoa escolheu.</summary>
+    public string? CategoryReason { get; set; }
     public string? Notes { get; set; }
 
     // Preenchidos pelo banco (DEFAULT CURRENT_TIMESTAMP e trigger trg_transactions_updated_at).

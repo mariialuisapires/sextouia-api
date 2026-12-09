@@ -68,9 +68,9 @@ public class RuleBasedCategorizer : ICategorizer
 
         foreach (var item in items)
         {
-            var name = Match(item.Description, item.Type);
-            if (name is not null && byName.TryGetValue(name, out var categoryId))
-                suggestions.Add(new CategorySuggestion(item.TransactionId, categoryId));
+            var match = Explain(item.Description, item.Type);
+            if (match is not null && byName.TryGetValue(match.Value.Category, out var categoryId))
+                suggestions.Add(new CategorySuggestion(item.TransactionId, categoryId, CategorySuggestion.Rules, match.Value.Reason));
         }
 
         return Task.FromResult<IReadOnlyList<CategorySuggestion>>(suggestions);
@@ -80,15 +80,19 @@ public class RuleBasedCategorizer : ICategorizer
     /// Nome da categoria sugerida. Despesa sem regra fica pendente (null); receita sem regra vira
     /// "Outros" ("Outra entrada" no app), porque toda entrada tem uma das 4 origens.
     /// </summary>
-    public static string? Match(string description, TransactionType type)
+    public static string? Match(string description, TransactionType type) => Explain(description, type)?.Category;
+
+    /// <summary>Categoria e motivo para a pessoa conferir: a palavra-chave que casou, ou a entrada sem pista.</summary>
+    public static (string Category, string Reason)? Explain(string description, TransactionType type)
     {
         var text = " " + StatementText.Normalize(description).Replace('*', ' ') + " ";
         var rules = type == TransactionType.Income ? CompiledIncome : CompiledExpense;
         foreach (var (category, pattern) in rules)
         {
-            if (pattern.IsMatch(text)) return category;
+            var found = pattern.Match(text);
+            if (found.Success) return (category, $"Contém “{found.Value.Trim()}”");
         }
-        return type == TransactionType.Income ? IncomeOrigins.Fallback : null;
+        return type == TransactionType.Income ? (IncomeOrigins.Fallback, "Entrada sem pista de origem") : null;
     }
 
     private static (string, Regex)[] Compile((string Category, string[] Keywords)[] rules) =>

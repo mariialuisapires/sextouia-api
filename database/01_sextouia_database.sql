@@ -264,6 +264,24 @@ CREATE INDEX IF NOT EXISTS idx_transactions_goal ON transactions (goal_id)
 
 
 -- ============================================================
+--  6.2 MOTIVO DA CATEGORIA: transactions.category_source / category_reason
+--  Quem escolheu a categoria automaticamente (IA ou regras) e em que se baseou,
+--  para a pessoa conferir na tela Categorização. NULL quando a pessoa escolheu.
+--  Idempotente: pode rodar num banco que já existe (Neon) sem apagar dados.
+-- ============================================================
+
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS category_source VARCHAR(10) NULL;
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS category_reason VARCHAR(200) NULL;
+
+ALTER TABLE transactions DROP CONSTRAINT IF EXISTS ck_transactions_category_source;
+ALTER TABLE transactions ADD CONSTRAINT ck_transactions_category_source
+    CHECK (category_source IS NULL OR category_source IN ('ai', 'rules'));
+
+COMMENT ON COLUMN transactions.category_source IS 'Quem escolheu a categoria: ai (Claude) ou rules (palavras-chave); NULL = a pessoa ou sem categoria';
+COMMENT ON COLUMN transactions.category_reason IS 'Em que a IA ou a regra se baseou (ex.: "Contém ifood"); NULL quando a pessoa escolheu';
+
+
+-- ============================================================
 --  7. TABELA: achievements
 --  Conquistas de gamificação desbloqueadas pelo usuário
 -- ============================================================

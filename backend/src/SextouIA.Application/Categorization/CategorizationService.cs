@@ -35,6 +35,8 @@ public class CategorizationService(
 
             t.CategoryId = category.Id;
             t.IsCategorized = true;
+            t.CategorySource = s.Source;
+            t.CategoryReason = s.Reason;
             // Não liga t.Category à categoria (ela veio sem rastreamento do EF); o DTO recebe a categoria direto.
             changed.Add(new CategorizedTransaction(TransactionDto.From(t) with { Category = CategoryDto.From(category) }, s.Source));
         }

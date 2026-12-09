@@ -38,6 +38,17 @@ public class AiCategorizerTests
     }
 
     [Fact]
+    public async Task MotivoDaIA_VemNaSugestao_EODaRegraTambem()
+    {
+        _ai.OnCategorize = _ => [new AiCategorization(Show.TransactionId, "Lazer", 0.9m, "Sympla vende ingressos de eventos")];
+
+        var result = await Categorizer.SuggestAsync([Show, Uber], Categorias);
+
+        Assert.Equal("Sympla vende ingressos de eventos", result.Single(s => s.TransactionId == Show.TransactionId).Reason);
+        Assert.Equal("Contém “uber”", result.Single(s => s.TransactionId == Uber.TransactionId).Reason);
+    }
+
+    [Fact]
     public async Task ConfiancaBaixaDaIA_EDescartadaEasRegrasTentam()
     {
         _ai.OnCategorize = _ => [new AiCategorization(Uber.TransactionId, "Lazer", 0.4m)];

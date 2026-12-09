@@ -1,6 +1,8 @@
 using System.Text;
+using SextouIA.Application.Categorization;
 using SextouIA.Application.Common;
 using SextouIA.Application.Imports;
+using SextouIA.Application.Transactions;
 using SextouIA.Domain.Entities;
 using SextouIA.Domain.Enums;
 using SextouIA.Infrastructure.Categorization;
@@ -352,6 +354,21 @@ public class RuleBasedCategorizerTests
         // Toda receita tem uma das 4 origens; sem pista, é "Outros" ("Outra entrada" no app).
         Assert.Equal("Outros", RuleBasedCategorizer.Match(descricao, TransactionType.Income));
     }
+
+    [Fact]
+    public void Explain_DizOTrechoQueCasou()
+    {
+        var match = RuleBasedCategorizer.Explain("Compra no débito - IFOOD *PIZZA", TransactionType.Expense);
+
+        Assert.Equal(("Alimentação", "Contém “ifood”"), match);
+    }
+
+    [Fact]
+    public void Explain_ReceitaSemPista_DizQueNaoHaOrigem()
+    {
+        Assert.Equal(("Outros", "Entrada sem pista de origem"), RuleBasedCategorizer.Explain("TED 123456", TransactionType.Income));
+        Assert.Null(RuleBasedCategorizer.Explain("TED 123456", TransactionType.Expense));
+    }
 }
 
 public class ImportServiceTests
@@ -498,5 +515,58 @@ public class CategorizationServiceTests
         var pix = _app.Transactions.Items.Single(t => t.Description == "PIX ENVIADO JOAO");
         Assert.False(pix.IsCategorized);
         Assert.True(_app.Transactions.Items.Single(t => t.Description == "UBER *TRIP").IsCategorized);
+    }
+
+    [Fact]
+    public async Task Categorize_GravaQuemEscolheuEOMotivo()
+    {
+        var csv = Encoding.UTF8.GetBytes("""
+            Data,Valor,Descrição
+            03/11/2026,-20.00,UBER *TRIP
+            06/11/2026,-50.00,PIX ENVIADO JOAO
+            """);
+        await _app.ImportService.ImportAsync(_app.UserId, "a.csv", csv, false);
+
+        var result = await _app.CategorizationService.CategorizeAsync(_app.UserId);
+
+        var uber = _app.Transactions.Items.Single(t => t.Description == "UBER *TRIP");
+        Assert.Equal(CategorySuggestion.Rules, uber.CategorySource);
+        Assert.Equal("Contém “uber”", uber.CategoryReason);
+        var dto = result.Transactions.Single(c => c.Transaction.Id == uber.Id).Transaction;
+        Assert.Equal((CategorySuggestion.Rules, "Contém “uber”"), (dto.CategorySource, dto.CategoryReason));
+
+        var pix = _app.Transactions.Items.Single(t => t.Description == "PIX ENVIADO JOAO");
+        Assert.Null(pix.CategorySource);
+        Assert.Null(pix.CategoryReason);
+    }
+
+    [Fact]
+    public async Task TrocarACategoria_ApagaOMotivo_EditarOutroCampoMantem()
+    {
+        var csv = Encoding.UTF8.GetBytes("""
+            Data,Valor,Descrição
+            03/11/2026,-20.00,UBER *TRIP
+            """);
+        await _app.ImportService.ImportAsync(_app.UserId, "a.csv", csv, false);
+        await _app.CategorizationService.CategorizeAsync(_app.UserId);
+        var uber = _app.Transactions.Items.Single();
+
+        TransactionRequest Edit(Guid? categoryId, string? notes) => new()
+        {
+            Description = uber.Description,
+            Amount = uber.Amount,
+            Date = uber.Date,
+            Type = uber.Type,
+            CategoryId = categoryId,
+            Notes = notes,
+        };
+
+        await _app.TransactionService.UpdateAsync(_app.UserId, uber.Id, Edit(Transporte.Id, "corrida da festa"));
+        Assert.Equal("Contém “uber”", uber.CategoryReason);
+        Assert.Equal(CategorySuggestion.Rules, uber.CategorySource);
+
+        await _app.TransactionService.UpdateAsync(_app.UserId, uber.Id, Edit(TestApp.Alimentacao.Id, "corrida da festa"));
+        Assert.Null(uber.CategoryReason);
+        Assert.Null(uber.CategorySource);
     }
 }

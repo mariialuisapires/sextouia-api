@@ -53,6 +53,7 @@ public sealed class LLMService : IAIService
         Despesa nunca é Salário nem Freelance.
         Para despesas, use "Indefinido" quando a descrição não permitir saber, por exemplo um PIX ou TED para uma pessoa sem outra pista. É melhor deixar pendente do que chutar: a pessoa revisa depois.
         Em confidence, informe de 0 a 1 o quanto você tem certeza.
+        Em reason, diga em até 12 palavras o que na descrição levou à categoria, para a pessoa conferir. Exemplos: "Recebedor é uma loja de roupas", "iFood é delivery de comida", "Bolsa de estágio é pagamento do trabalho". Não repita CPF, CNPJ nem números de conta.
         Devolva um resultado para cada índice recebido.
         """;
 
@@ -79,8 +80,9 @@ public sealed class LLMService : IAIService
                             index = new { type = "integer" },
                             category = new { type = "string", @enum = allowed },
                             confidence = new { type = "number" },
+                            reason = new { type = "string" },
                         },
-                        required = new[] { "index", "category", "confidence" },
+                        required = new[] { "index", "category", "confidence", "reason" },
                         additionalProperties = false,
                     },
                 },
@@ -110,7 +112,7 @@ public sealed class LLMService : IAIService
                 var item = chunk[r.Index];
                 // Receita só com origem de receita, despesa sem Salário/Freelance; o resto vai para as regras.
                 if (!IncomeOrigins.Fits(r.Category, item.Type)) continue;
-                result.Add(new AiCategorization(item.TransactionId, r.Category, Math.Clamp(r.Confidence, 0m, 1m)));
+                result.Add(new AiCategorization(item.TransactionId, r.Category, Math.Clamp(r.Confidence, 0m, 1m), ShortReason(r.Reason)));
             }
         }
 
@@ -118,7 +120,15 @@ public sealed class LLMService : IAIService
     }
 
     private sealed record CategorizeAnswer(List<CategorizeResultItem> Results);
-    private sealed record CategorizeResultItem(int Index, string Category, decimal Confidence);
+    private sealed record CategorizeResultItem(int Index, string Category, decimal Confidence, string? Reason);
+
+    /// <summary>Motivo limpo e dentro do limite da coluna category_reason.</summary>
+    private static string? ShortReason(string? reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) return null;
+        var text = reason.Trim();
+        return text.Length <= CategorySuggestion.MaxReasonLength ? text : text[..(CategorySuggestion.MaxReasonLength - 1)] + "…";
+    }
 
     // ---------------- Sugestões semanais ----------------
 

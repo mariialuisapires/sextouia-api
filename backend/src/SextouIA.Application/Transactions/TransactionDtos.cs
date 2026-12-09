@@ -54,7 +54,9 @@ public record TransactionDto(
     string? Notes,
     CategoryDto? Category,
     Guid? WeeklyBudgetId,
-    Guid? GoalId)
+    Guid? GoalId,
+    string? CategorySource = null,
+    string? CategoryReason = null)
 {
     public static TransactionDto From(Transaction t) => new(
         t.Id,
@@ -67,5 +69,7 @@ public record TransactionDto(
         t.Notes,
         t.Category is null ? null : CategoryDto.From(t.Category),
         t.WeeklyBudgetId,
-        t.GoalId);
+        t.GoalId,
+        t.CategorySource,
+        t.CategoryReason);
 }

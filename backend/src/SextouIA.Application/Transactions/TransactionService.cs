@@ -125,6 +125,12 @@ public class TransactionService(
         transaction.Amount = request.Amount;
         transaction.Date = date;
         transaction.Type = type;
+        // A pessoa trocou a categoria: a escolha passa a ser dela, e o motivo da IA/regra deixa de valer.
+        if (transaction.CategoryId != request.CategoryId)
+        {
+            transaction.CategorySource = null;
+            transaction.CategoryReason = null;
+        }
         transaction.CategoryId = request.CategoryId;
         transaction.IsCategorized = request.CategoryId is not null;
         transaction.Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();

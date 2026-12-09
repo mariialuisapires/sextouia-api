@@ -117,6 +117,17 @@ Use contas **pessoais** nos dois serviços. Custos: planos gratuitos.
    Host=ep-xxxx.us-east-1.aws.neon.tech;Database=neondb;Username=neondb_owner;Password=...;SSL Mode=Require
    ```
 
+**Banco que já existe (sem apagar dados):** colunas novas entram por seções idempotentes do script. Rode no SQL Editor do Neon **antes** do push da API (o Render publica sozinho, e a API nova já lê as colunas):
+
+```sql
+-- 6.2 Motivo da categoria (IA ou regras)
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS category_source VARCHAR(10) NULL;
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS category_reason VARCHAR(200) NULL;
+ALTER TABLE transactions DROP CONSTRAINT IF EXISTS ck_transactions_category_source;
+ALTER TABLE transactions ADD CONSTRAINT ck_transactions_category_source
+    CHECK (category_source IS NULL OR category_source IN ('ai', 'rules'));
+```
+
 ### 2. API no Render
 
 1. Suba o repositório para o GitHub (conta pessoal).
