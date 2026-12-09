@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E7E1;font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:#0B0B0D}a:hover{color:#55555A}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:56px;padding:40px 24px;box-sizing:border-box">
+  <div style="max-width:340px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font:700 11px/1 Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#77756F">SextouIA · fim do onboarding</div>
+      <div style="font:700 30px/1.1 Sora,sans-serif;letter-spacing:-.02em;color:#0B0B0D">Parabéns, em movimento</div>
+      <div style="font:500 15px/1.5 Manrope,sans-serif;color:#55534E;text-wrap:pretty">Três conceitos para substituir o card de parabéns. Toque no botão dentro da animação para fechar e voltar à home.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ concepts }}" as="c" hint-placeholder-count="3">
+        <button onClick="{{ c.pick }}" style="{{ c.style }}">
+          <span style="{{ c.badge }}">{{ c.label }}</span>
+          <span style="display:flex;flex-direction:column;gap:4px;text-align:left">
+            <span style="font:700 16px/1.2 Sora,sans-serif;color:#0B0B0D">{{ c.name }}</span>
+            <span style="font:500 13px/1.45 Manrope,sans-serif;color:#5E5C57;text-wrap:pretty">{{ c.desc }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <button onClick="{{ replay }}" style="align-self:flex-start;height:46px;padding:0 22px;border-radius:23px;border:none;background:#0B0B0D;color:#F4F4EF;font:600 14px/1 Manrope,sans-serif;cursor:pointer">↻ Repetir animação</button>
+  </div>
+
+  <div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#050506;border-radius:62px;box-shadow:0 40px 80px -30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.25);flex:none">
+    <div ref="{{ screenRef }}" style="position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:#0B0B0D;color:#F4F4EF;font-family:Manrope,sans-serif">
+      <div style="position:absolute;top:11px;left:50%;margin-left:-62px;width:124px;height:36px;border-radius:20px;background:#000;z-index:50"></div>
+      <div style="{{ statusStyle }}">
+        <div style="font:700 16px/1 Manrope,sans-serif">20:35</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:flex-end;gap:2px;height:11px">
+            <div style="width:3px;height:4px;border-radius:1px;background:currentColor"></div>
+            <div style="width:3px;height:6px;border-radius:1px;background:currentColor"></div>
+            <div style="width:3px;height:8px;border-radius:1px;background:currentColor"></div>
+            <div style="width:3px;height:11px;border-radius:1px;background:currentColor;opacity:.35"></div>
+          </div>
+          <div style="width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;box-sizing:border-box;padding:1.5px;opacity:.9"><div style="width:60%;height:100%;border-radius:1.5px;background:currentColor"></div></div>
+        </div>
+      </div>
+
+      <div style="padding-top:54px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:14px 20px 0">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="font:500 15px/1.2 Manrope,sans-serif;color:#9A9AA0">Olá, Maria</div>
+            <div style="font:700 25px/1.15 Sora,sans-serif;letter-spacing:-.02em">Semana 07 Dez — 13 Dez</div>
+          </div>
+          <div style="width:42px;height:42px;border-radius:50%;background:#1C1C1F;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2.5px solid #9A9AA0"></div></div>
+        </div>
+
+        <div style="display:flex;gap:6px;padding:18px 20px 0">
+          <sc-for list="{{ pills }}" as="p" hint-placeholder-count="7">
+            <div ref="{{ p.ref }}" style="{{ p.s }}">
+              <span style="font:700 10px/1 Manrope,sans-serif;letter-spacing:.08em;opacity:.85">{{ p.l }}</span>
+              <span style="font:600 18px/1 Sora,sans-serif">{{ p.n }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div ref="{{ cardRef }}" style="{{ cardOuter }}">
+          <div style="{{ cardInner }}">
+            <div style="background:#D7FF3C;border-radius:28px;padding:20px 20px 18px;color:#0B0B0D;backface-visibility:hidden;-webkit-backface-visibility:hidden">
+              <div style="display:flex;justify-content:space-between;font:500 13px/1 Manrope,sans-serif;color:#22280A"><span>Saldo disponível</span><span>5% usado</span></div>
+              <div style="display:flex;align-items:baseline;gap:3px;margin-top:14px">
+                <span style="font:700 19px/1 Sora,sans-serif">R$</span>
+                <span style="font:700 62px/1 Sora,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums">{{ amount }}</span>
+                <span style="font:700 22px/1 Sora,sans-serif">,00</span>
+              </div>
+              <div style="font:500 13px/1 Manrope,sans-serif;color:#2A300F;margin-top:12px">de R$ 1.000,00 planejados</div>
+              <div style="height:8px;border-radius:8px;background:rgba(11,11,13,.1);margin-top:16px"><div style="width:5%;min-width:14px;height:100%;border-radius:8px;background:#0B0B0D"></div></div>
+              <div style="display:flex;justify-content:space-between;font:500 12.5px/1 Manrope,sans-serif;color:#22280A;margin-top:12px"><span>Gasto: R$ 50,00</span><span>Até domingo</span></div>
+            </div>
+            <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;inset:0;border-radius:28px;background:#D7FF3C;color:#0B0B0D;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden">
+                <div style="font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.14em">ONBOARDING CONCLUÍDO</div>
+                <div style="font:700 34px/1 Sora,sans-serif;letter-spacing:-.035em;margin-top:12px">Parabéns,<br>Maria!</div>
+                <div style="font:500 13px/1.45 Manrope,sans-serif;color:#22280A;margin-top:auto;text-wrap:pretty">Você deu os primeiros passos no SextouIA. Agora é manter a semana no controle.</div>
+                <div style="{{ stampStyle }}">
+                  <div style="position:absolute;inset:0;border-radius:50%;background:#0B0B0D;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div>
+                  <div style="{{ ringStyle }}">
+                    <svg width="104" height="104" viewBox="0 0 104 104"><defs><path id="stampRing" d="M52,52 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" fill="none"></path></defs><text fill="#D7FF3C" style="font:700 9.5px Sora,sans-serif;letter-spacing:2px"><textPath href="#stampRing">SEXTOU IA • PRIMEIRA SEMANA • </textPath></text></svg>
+                  </div>
+                  <div style="position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;border:1.5px solid #D7FF3C;box-sizing:border-box;display:flex;align-items:center;justify-content:center">
+                    <svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 11.5 L9.5 16 L17 7" fill="none" stroke="#D7FF3C" style="stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"></path></svg>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 20px 0">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:60px;height:60px;border-radius:20px;background:#D7FF3C;color:#0B0B0D;display:flex;align-items:center;justify-content:center;font:600 26px/1 Sora,sans-serif">+</div><span style="font:500 13px/1 Manrope,sans-serif">Adicionar</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:60px;height:60px;border-radius:20px;background:#17171A;border:1px solid #2A2A2E;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:600 22px/1 Sora,sans-serif">↓</div><span style="font:500 13px/1 Manrope,sans-serif">Importar</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:60px;height:60px;border-radius:20px;background:#221E33;color:#B69CFF;display:flex;align-items:center;justify-content:center;font:600 22px/1 Sora,sans-serif">✦</div><span style="font:500 13px/1 Manrope,sans-serif">Dica IA</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:60px;height:60px;border-radius:20px;background:#17171A;border:1px solid #2A2A2E;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><div style="width:20px;height:20px;border-radius:50%;border:2px solid #F4F4EF;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><div style="width:10px;height:10px;border-radius:50%;border:2px solid #F4F4EF;box-sizing:border-box"></div></div></div><span style="font:500 13px/1 Manrope,sans-serif">Metas</span></div>
+        </div>
+
+        <div style="margin:22px 20px 0;background:#1C1A25;border-radius:26px;padding:20px 20px 100px">
+          <div style="font:700 11px/1 Manrope,sans-serif;letter-spacing:.14em;color:#B69CFF">✦ SUGESTÃO DA IA</div>
+          <div style="font:600 18px/1.3 Sora,sans-serif;margin-top:12px">Você ainda tem R$ 950,00 disponíveis</div>
+          <div style="font:500 14px/1.5 Manrope,sans-serif;color:#9A98A6;margin-top:8px">Use parte desse valor para avançar na sua meta 'Me mudar'. Toque para ver as dicas.</div>
+        </div>
+      </div>
+
+      <div style="position:absolute;left:14px;right:14px;bottom:22px;height:68px;border-radius:34px;background:rgba(22,22,24,.94);border:1px solid #2A2A2E;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:10">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:5px;height:5px;border-radius:50%;background:#D7FF3C"></div><span style="font:700 14px/1 Manrope,sans-serif">Início</span></div>
+        <div style="text-align:center;font:500 14px/1 Manrope,sans-serif;color:#8E8E94">Transações</div>
+        <div style="display:flex;justify-content:center"><div ref="{{ fabRef }}" style="{{ fabStyle }}">+</div></div>
+        <div style="text-align:center;font:500 14px/1 Manrope,sans-serif;color:#8E8E94">Metas</div>
+        <div style="text-align:center;font:500 14px/1 Manrope,sans-serif;color:#8E8E94">Perfil</div>
+      </div>
+
+      <sc-if value="{{ showA }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;z-index:20">
+          <div onClick="{{ dismiss }}" style="{{ a.dim }}"></div>
+          <div style="{{ a.ring }}"></div>
+          <div style="position:absolute;left:139px;top:232px;width:112px;height:112px;pointer-events:none">
+            <div style="{{ a.badge }}">
+              <svg width="112" height="112" viewBox="0 0 112 112"><path d="M36 58 L51 73 L78 42" fill="none" stroke="#0B0B0D" style="{{ a.check }}"></path></svg>
+            </div>
+          </div>
+          <div style="position:absolute;left:24px;right:24px;top:384px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;pointer-events:none">
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;column-gap:12px;font:700 42px/1.05 Sora,sans-serif;letter-spacing:-.035em">
+              <sc-for list="{{ a.words }}" as="w" hint-placeholder-count="3"><span style="{{ w.s }}">{{ w.t }}</span></sc-for>
+            </div>
+            <div style="{{ a.sub }}">Você deu os primeiros passos no SextouIA. Agora é manter a semana no controle.</div>
+          </div>
+          <button onClick="{{ dismiss }}" style="{{ a.btn }}">Bora começar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showB }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;z-index:20">
+          <div style="{{ b.layer }}">
+            <div style="{{ b.content }}">
+              <div style="position:absolute;top:96px;left:-40px;right:-40px;height:46px;background:#0B0B0D;transform:rotate(-5deg);display:flex;align-items:center;overflow:hidden">
+                <div style="{{ b.m1 }}"><sc-for list="{{ b.reps }}" as="r" hint-placeholder-count="4"><span style="flex:none;width:380px;white-space:nowrap;font:700 16px/1 Sora,sans-serif;color:#D7FF3C;letter-spacing:.02em">SEXTOU IA ✦ TUDO CONFIGURADO ✦</span></sc-for></div>
+              </div>
+              <div style="position:absolute;left:24px;right:0;top:178px;font:800 60px/.98 Sora,sans-serif;letter-spacing:-.045em;color:#0B0B0D">
+                <sc-for list="{{ b.lines }}" as="ln" hint-placeholder-count="4"><div style="{{ ln.s }}">{{ ln.t }}</div></sc-for>
+              </div>
+              <div style="{{ b.sub }}">Você deu os primeiros passos no SextouIA. Agora é manter a semana no controle.</div>
+              <div style="position:absolute;top:560px;left:-40px;right:-40px;height:46px;background:#B69CFF;transform:rotate(3deg);display:flex;align-items:center;overflow:hidden">
+                <div style="{{ b.m2 }}"><sc-for list="{{ b.reps }}" as="r" hint-placeholder-count="4"><span style="flex:none;width:400px;white-space:nowrap;font:700 16px/1 Sora,sans-serif;color:#0B0B0D;letter-spacing:.02em">PARABÉNS, MARIA ✦ PRIMEIROS PASSOS ✦</span></sc-for></div>
+              </div>
+              <button onClick="{{ dismiss }}" style="{{ b.btn }}">Começar a semana →</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showC }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;z-index:20">
+          <div onClick="{{ dismiss }}" style="{{ c.dim }}"></div>
+          <button onClick="{{ dismiss }}" style="{{ c.btn }}">Continuar</button>
+        </div>
+      </sc-if>
+
+      <canvas ref="{{ canvasRef }}" style="position:absolute;left:0;top:0;width:390px;height:844px;z-index:40;pointer-events:none"></canvas>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],&quot;default&quot;:&quot;a&quot;,&quot;tsType&quot;:&quot;'a'|'b'|'c'&quot;},&quot;speed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.5,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;}}">
+const C01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const P = (t, a, b) => C01((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const ei = x => x * x * x;
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eback = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const eexpo = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const LIME = '#D7FF3C', PURP = '#B69CFF', INK = '#0B0B0D', BONE = '#F4F4EF';
+const PILLS = [['SEG','07'],['TER','08'],['QUA','09'],['QUI','10'],['SEX','11'],['SÁB','12'],['DOM','13']];
+const CONCEPTS = [
+  { id: 'a', name: 'Explosão', desc: 'Selo de check com explosão de confete. Direto e rápido, cerca de 2 segundos.' },
+  { id: 'b', name: 'Sextou', desc: 'A semana acende dia a dia, a sexta toma a tela com tipografia cinética e tudo volta para o botão +.' },
+  { id: 'c', name: 'Carimbo', desc: 'Foco no saldo: o valor sobe de 0 a 950, o card vira e recebe o carimbo da primeira semana.' }
+];
+const READY = { a: 1900, b: 2300, c: 3000 };
+const OUT = { a: 800, b: 1080, c: 900 };
+
+class Component extends DCLogic {
+  screenRef = React.createRef(); canvasRef = React.createRef(); sexRef = React.createRef(); fabRef = React.createRef(); cardRef = React.createRef();
+  state = { v: (this.props && this.props.variant) || 'a', t: 0, d: -1, done: true };
+  T = 0; D = -1; parts = []; fired = {}; running = false;
+  geo = { sex: { x: 246, y: 167 }, fab: { x: 195, y: 788 }, card: { left: 20, top: 214, w: 350, h: 201 } };
+
+  componentDidMount() {
+    const cv = this.canvasRef.current;
+    if (cv) { cv.width = 780; cv.height = 1688; }
+    this.last = performance.now();
+    const loop = now => { this.raf = requestAnimationFrame(loop); this.tick(now); };
+    this.raf = requestAnimationFrame(loop);
+    this.startTimer = setTimeout(() => this.play(this.state.v), 500);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.startTimer); }
+  componentDidUpdate(pp) { if (this.props.variant && pp.variant !== this.props.variant) this.play(this.props.variant); }
+
+  measure() {
+    const s = this.screenRef.current; if (!s) return;
+    const sr = s.getBoundingClientRect(); const k = sr.width / 390 || 1;
+    const rel = el => { const r = el.getBoundingClientRect(); return { x: (r.left - sr.left + r.width / 2) / k, y: (r.top - sr.top + r.height / 2) / k, left: (r.left - sr.left) / k, top: (r.top - sr.top) / k, w: r.width / k, h: r.height / k }; };
+    if (this.sexRef.current) this.geo.sex = rel(this.sexRef.current);
+    if (this.fabRef.current) this.geo.fab = rel(this.fabRef.current);
+    if (this.cardRef.current) this.geo.card = rel(this.cardRef.current);
+  }
+  play(v) {
+    this.measure();
+    this.T = 0; this.D = -1; this.parts = []; this.fired = {}; this.running = true;
+    this.setState({ v, t: 0, d: -1, done: false });
+  }
+  dismiss = () => {
+    if (this.D >= 0 || !this.running) return;
+    if (this.T < READY[this.state.v] - 300) return;
+    this.D = 0;
+  };
+  emit(x, y, n, ang, spread, smin, smax, colors, lift) {
+    for (let i = 0; i < n; i++) {
+      const a = ang + (Math.random() - .5) * spread, s = smin + Math.random() * (smax - smin), r = Math.random();
+      this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (lift || 0), rot: Math.random() * 6.28, vr: (Math.random() - .5) * 14, ph: Math.random() * 6.28, vph: 5 + Math.random() * 9, w: 7 + Math.random() * 6, h: 3.5 + Math.random() * 3.5, shape: r < .28 ? 'c' : r < .4 ? 's' : 'r', c: colors[(Math.random() * colors.length) | 0], life: 0 });
+    }
+  }
+  cues(v) {
+    const T = this.T, f = this.fired, g = this.geo;
+    if (v === 'a' && T >= 1000 && !f.a) { f.a = 1; this.emit(195, 288, 150, 0, Math.PI * 2, 500, 1500, [LIME, PURP, BONE], 250); }
+    if (v === 'b' && T >= 1400 && !f.b) { f.b = 1;
+      this.emit(-10, 860, 90, -Math.PI * .36, .55, 1100, 1900, [INK, PURP, BONE]);
+      this.emit(400, 860, 90, -Math.PI * .64, .55, 1100, 1900, [INK, PURP, BONE]); }
+    if (v === 'c' && T >= 2700 && !f.c) { f.c = 1; this.emit(g.card.left + g.card.w - 66, g.card.top + 66, 130, 0, Math.PI * 2, 450, 1300, [LIME, PURP, BONE], 200); }
+  }
+  physics(dt) {
+    const cv = this.canvasRef.current; if (!cv) return;
+    if (!this.parts.length && !this.dirty) return;
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 390, 844);
+    const drag = Math.exp(-3.6 * dt);
+    this.parts = this.parts.filter(p => p.y < 900 && p.life < 4.5);
+    for (const p of this.parts) {
+      p.vy += 1150 * dt; p.vx *= drag; p.vy *= drag;
+      p.ph += p.vph * dt; p.rot += p.vr * dt; p.life += dt;
+      p.x += (p.vx + Math.sin(p.ph) * 40) * dt; p.y += p.vy * dt;
+      ctx.save(); ctx.globalAlpha = p.life > 3.6 ? Math.max(0, (4.5 - p.life) / .9) : 1;
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+      if (p.shape === 'c') { ctx.beginPath(); ctx.arc(0, 0, p.h * .9, 0, 6.283); ctx.fill(); }
+      else if (p.shape === 's') { ctx.scale(1, Math.cos(p.ph)); ctx.beginPath(); ctx.moveTo(0, -p.w * .6); ctx.lineTo(p.w * .45, 0); ctx.lineTo(0, p.w * .6); ctx.lineTo(-p.w * .45, 0); ctx.closePath(); ctx.fill(); }
+      else { ctx.scale(1, Math.cos(p.ph)); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      ctx.restore();
+    }
+    this.dirty = this.parts.length > 0;
+  }
+  tick(now) {
+    const dt = Math.min(.05, (now - this.last) / 1000); this.last = now;
+    const sp = this.props.speed ?? 1;
+    if (this.running) {
+      const v = this.state.v;
+      this.T += dt * 1000 * sp;
+      if (this.D >= 0) this.D += dt * 1000 * sp;
+      this.cues(v);
+      if (this.D > OUT[v]) { this.running = false; this.D = -1; this.setState({ done: true, t: this.T, d: -1 }); }
+      else this.setState({ t: this.T, d: this.D });
+    }
+    this.physics(dt * sp);
+  }
+
+  renderVals() {
+    const { v, t, d, done } = this.state;
+    const dd = d < 0 ? 0 : d;
+    const A = !done && v === 'a', B = !done && v === 'b', Cc = !done && v === 'c';
+    const g = this.geo;
+
+    const pills = PILLS.map(([l, n], i) => {
+      let bg = 'transparent', fg = BONE, bd = '#2C2C30', sc = 1;
+      if (i === 0) { bg = '#232326'; fg = '#6C6C72'; bd = '#232326'; }
+      else if (i === 1) { bg = BONE; fg = INK; bd = BONE; }
+      else if (i === 4) { fg = LIME; bd = LIME; }
+      if (B && t < 1400) {
+        const e = P(t, 100 + i * 90, 380 + i * 90);
+        if (e > 0) { bg = LIME; fg = INK; bd = LIME; sc = 1 + .2 * Math.sin(Math.PI * e); }
+      }
+      return { l, n, ref: i === 4 ? this.sexRef : null, s: { flex: '1 1 0', height: 58, borderRadius: 18, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, background: bg, color: fg, border: `1.5px solid ${bd}`, boxSizing: 'border-box', transform: `scale(${sc})` } };
+    });
+
+    let cardScale = 1, shake = 0, ry = 0;
+    if (A) cardScale = 1 + .035 * Math.sin(Math.PI * P(dd, 350, 750));
+    if (Cc) {
+      const lift = eo(P(t, 0, 500)) * (1 - eio(P(dd, 350, 800)));
+      cardScale = 1 + .04 * lift;
+      ry = 180 * eio(P(t, 1900, 2450)) + 180 * eio(P(dd, 0, 650));
+      if (t > 2700) shake = 7 * Math.exp(-(t - 2700) / 110) * Math.sin((t - 2700) / 16);
+    }
+    const amount = Cc ? Math.round(950 * eo(P(t, 400, 1700))) : 950;
+    const s = P(t, 2450, 2700);
+
+    // B takeover
+    const open = eio(P(t, 850, 1350)), close = eio(P(dd, 150, 800));
+    const R = 1000 * open * (1 - close);
+    const cx = d >= 0 ? g.fab.x : g.sex.x, cy = d >= 0 ? g.fab.y : g.sex.y;
+    const statusInk = B && R > 260;
+    const outB = P(dd, 0, 200);
+
+    const outA = P(dd, 0, 350);
+    const pop = eback(P(t, 300, 800));
+    const squash = t > 1000 ? .1 * Math.exp(-(t - 1000) / 160) * Math.sin((t - 1000) / 35) : 0;
+    const floatY = t > 1700 ? Math.sin((t - 1700) / 420) * 4 : 0;
+    const ringE = P(t, 1000, 1700);
+    const aSubE = eo(P(t, 1500, 1900)), aBtnE = eo(P(t, 1900, 2300));
+    const bSubE = eo(P(t, 1800, 2200)), bBtnE = eo(P(t, 2100, 2500));
+    const cBtnE = eo(P(t, 2950, 3300)), outC = P(dd, 0, 300);
+
+    return {
+      concepts: CONCEPTS.map(c => {
+        const on = c.id === v;
+        return { ...c, label: c.id.toUpperCase(), pick: () => this.play(c.id),
+          style: { display: 'flex', gap: 14, alignItems: 'flex-start', padding: '14px 16px', borderRadius: 16, cursor: 'pointer', width: '100%', textAlign: 'left', background: on ? '#FFFFFF' : 'rgba(255,255,255,.45)', border: `1.5px solid ${on ? INK : 'transparent'}`, boxSizing: 'border-box' },
+          badge: { flex: 'none', width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', font: '700 12px/1 Sora, sans-serif', background: on ? INK : 'rgba(0,0,0,.08)', color: on ? LIME : INK } };
+      }),
+      replay: () => this.play(v),
+      dismiss: this.dismiss,
+      screenRef: this.screenRef, canvasRef: this.canvasRef, cardRef: this.cardRef, fabRef: this.fabRef,
+      pills, amount, showA: A, showB: B, showC: Cc, showBack: Cc,
+      statusStyle: { position: 'absolute', top: 0, left: 0, right: 0, height: 54, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 30px 0 40px', boxSizing: 'border-box', zIndex: 45, color: statusInk ? INK : BONE, pointerEvents: 'none' },
+      cardOuter: { position: 'relative', zIndex: Cc ? 30 : 1, margin: '18px 20px 0', perspective: '1400px', transform: `translateX(${shake}px) scale(${cardScale})` },
+      cardInner: { position: 'relative', transformStyle: 'preserve-3d', transform: `rotateY(${ry}deg)` },
+      stampStyle: { position: 'absolute', top: 14, right: 14, width: 104, height: 104, opacity: s > 0 ? Math.min(1, s * 4) : 0, transform: `rotate(${-34 + 20 * ei(s)}deg) scale(${2.6 - 1.6 * ei(s)})` },
+      ringStyle: { position: 'absolute', inset: 0, transform: `rotate(${t * .04}deg)` },
+      fabStyle: { width: 60, height: 60, borderRadius: '50%', background: LIME, color: INK, display: 'flex', alignItems: 'center', justifyContent: 'center', font: '400 34px/1 Sora, sans-serif', transform: `scale(${B ? 1 + .22 * Math.sin(Math.PI * P(dd, 780, 1060)) : 1})` },
+      a: {
+        dim: { position: 'absolute', inset: 0, background: 'rgba(8,8,10,.8)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', opacity: eo(P(t, 0, 400)) * (1 - P(dd, 0, 450)) },
+        ring: { position: 'absolute', left: 139, top: 232, width: 112, height: 112, borderRadius: '50%', border: `2px solid ${LIME}`, boxSizing: 'border-box', pointerEvents: 'none', opacity: t >= 1000 ? 1 - ringE : 0, transform: `scale(${1 + 2.6 * eo(ringE)})` },
+        badge: { width: 112, height: 112, borderRadius: '50%', background: LIME, boxShadow: '0 0 0 12px rgba(215,255,60,.12)', transform: `translateY(${floatY}px) scale(${pop * (1 + squash) * (1 - ei(P(dd, 0, 400)))}) rotate(${-90 + 90 * eo(P(t, 300, 900))}deg)` },
+        check: { strokeWidth: 9, strokeLinecap: 'round', strokeLinejoin: 'round', strokeDasharray: 64, strokeDashoffset: 64 * (1 - eo(P(t, 650, 1000))) },
+        words: ['Tudo', 'pronto,', 'Maria!'].map((w, i) => {
+          const e = eo(P(t, 1100 + i * 110, 1600 + i * 110));
+          return { t: w, s: { display: 'inline-block', color: i === 2 ? LIME : BONE, opacity: e * (1 - outA), transform: `translateY(${(1 - e) * 36}px) rotate(${(1 - e) * (i % 2 ? 7 : -7)}deg)` } };
+        }),
+        sub: { font: '500 15px/1.5 Manrope, sans-serif', color: '#B4B4BA', maxWidth: 290, textWrap: 'pretty', opacity: aSubE * (1 - outA), transform: `translateY(${(1 - aSubE) * 14}px)` },
+        btn: { position: 'absolute', left: 85, width: 220, top: 600, height: 54, borderRadius: 27, border: 'none', background: LIME, color: INK, font: '700 16px/1 Sora, sans-serif', cursor: 'pointer', opacity: aBtnE * (1 - outA), transform: `translateY(${(1 - aBtnE) * 20}px)`, pointerEvents: aBtnE > .5 ? 'auto' : 'none' }
+      },
+      b: {
+        layer: { position: 'absolute', inset: 0, background: LIME, clipPath: `circle(${R}px at ${cx}px ${cy}px)`, WebkitClipPath: `circle(${R}px at ${cx}px ${cy}px)` },
+        content: { position: 'absolute', inset: 0, opacity: 1 - outB },
+        reps: [0, 1, 2, 3],
+        m1: { display: 'flex', transform: `translateX(${-((t * .06) % 380)}px)` },
+        m2: { display: 'flex', transform: `translateX(${-400 + ((t * .06) % 400)}px)` },
+        lines: ['Primeiros', 'passos', 'dados,', 'Maria!'].map((w, i) => ({ t: w, s: { transform: `translateX(${(i % 2 ? 1 : -1) * 440 * (1 - eexpo(P(t, 1250 + i * 120, 1850 + i * 120)))}px)` } })),
+        sub: { position: 'absolute', left: 24, right: 40, top: 434, font: '600 16px/1.45 Manrope, sans-serif', color: '#1E2408', textWrap: 'pretty', opacity: bSubE, transform: `translateY(${(1 - bSubE) * 14}px)` },
+        btn: { position: 'absolute', left: 24, right: 24, top: 690, height: 58, borderRadius: 29, border: 'none', background: INK, color: LIME, font: '700 16px/1 Sora, sans-serif', cursor: 'pointer', opacity: bBtnE, transform: `translateY(${(1 - bBtnE) * 20}px)`, pointerEvents: bBtnE > .5 ? 'auto' : 'none' }
+      },
+      c: {
+        dim: { position: 'absolute', inset: 0, background: 'rgba(8,8,10,.8)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', opacity: eo(P(t, 0, 500)) * (1 - P(dd, 300, 800)) },
+        btn: { position: 'absolute', left: 85, width: 220, top: 456, height: 54, borderRadius: 27, border: 'none', background: LIME, color: INK, font: '700 16px/1 Sora, sans-serif', cursor: 'pointer', opacity: cBtnE * (1 - outC), transform: `translateY(${(1 - cBtnE) * 16}px)`, pointerEvents: cBtnE > .5 ? 'auto' : 'none' }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
