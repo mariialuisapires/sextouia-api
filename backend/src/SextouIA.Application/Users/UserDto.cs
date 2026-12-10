@@ -18,3 +18,14 @@ public record UpdateMeRequest
     [Range(0.01, 99_999_999.99, ErrorMessage = "A renda semanal deve ser maior que zero.")]
     public decimal WeeklyIncome { get; init; }
 }
+
+/// <summary>Foto de perfil como data URL ("data:image/jpeg;base64,..."), ou null sem foto.</summary>
+public record ProfilePhotoDto(string? Photo);
+
+public record UpdatePhotoRequest
+{
+    // 300 KB em base64 ocupam ~400 mil caracteres; o limite exato é conferido no UserService.
+    [Required(ErrorMessage = "Envie a foto.")]
+    [MaxLength(450_000, ErrorMessage = "A foto é grande demais (máximo de 300 KB).")]
+    public string Photo { get; init; } = string.Empty;
+}
