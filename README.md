@@ -94,14 +94,14 @@ Lista as contas com um resumo de uso (cadastro, transações, metas, última ati
 
 ```bash
 cd backend
-dotnet test                                   # tudo: 155 unitários + 5 de integração (precisa do Docker aberto)
+dotnet test                                   # tudo: 169 unitários + 5 de integração (precisa do Docker aberto)
 dotnet test tests/SextouIA.Tests              # só os unitários, sem Docker
 dotnet test --collect:"XPlat Code Coverage"   # com cobertura
 ```
 
 Os testes de integração (`tests/SextouIA.IntegrationTests`) sobem um PostgreSQL 16 descartável com Testcontainers, rodam o `database/01_sextouia_database.sql` (com os triggers) e disparam aportes simultâneos na mesma meta. Eles conferem que o valor guardado na meta bate com a soma das despesas de aporte e com o gasto da semana. Sem o bloqueio da linha da meta (`SELECT ... FOR UPDATE` em `GoalRepository.GetForUpdateAsync`), 10 aportes simultâneos de R$ 5 descontavam R$ 50 da semana, mas a meta ficava com R$ 15. Também conferem que excluir uma conta pelo painel admin apaga todos os dados dela em cascata e mantém as outras contas.
 
-Cobertura de linhas: Domain ~93%, Application ~92%. Entre os testes: semana de segunda a domingo (`WeekTests`), categorizador (`RuleBasedCategorizerTests`, `AiCategorizerTests`), conclusão de metas (`GoalTests`), leitores OFX/CSV, importação sem duplicar, sugestões e regras das conquistas. A Infrastructure tem cobertura menor porque os repositórios foram testados contra o PostgreSQL real e o `LLMService` chama a API da Anthropic.
+Cobertura de linhas (testes unitários): Domain ~94%, Application ~93%. Entre os testes: semana de segunda a domingo (`WeekTests`), categorizador (`RuleBasedCategorizerTests`, `AiCategorizerTests`), conclusão de metas (`GoalTests`), leitores OFX/CSV, importação sem duplicar, sugestões e regras das conquistas. A Infrastructure tem cobertura menor porque os repositórios foram testados contra o PostgreSQL real e o `LLMService` chama a API da Anthropic.
 
 ## Deploy (Render + Neon)
 
